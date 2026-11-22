@@ -31,33 +31,35 @@
   var h = location.hostname;
   if (!VISITAS_URL || (h !== "oceuavisa.com.br" && h !== "www.oceuavisa.com.br")) return;
   if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true) return;
+  var base = { p: location.pathname.replace(/index\.html$/, "") };
+  [["s", "utm_source"], ["m", "utm_medium"], ["c", "utm_campaign"], ["u", "utm_content"]].forEach(function (par) {
+    if (utm[par[1]]) base[par[0]] = utm[par[1]];
+  });
+  function enviar(d) {
+    /* text/plain: pedido "simples", sem preflight; keepalive deixa a mensagem sair mesmo se a pessoa fechar a aba. */
+    fetch(VISITAS_URL + "/v", {
+      method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(d),
+      credentials: "omit", referrerPolicy: "no-referrer", keepalive: true, cache: "no-store"
+    }).catch(function () {});
+  }
+  /* Clique nos botões que levam à lista ("Quero a minha leitura", "Ganhe o cupom"...): conta como "clique" na
+     mesma chave de página + origem. É um clique por toque; só link para /leitura/ ou para #lista. */
+  document.addEventListener("click", function (ev) {
+    try {
+      var a = ev.target && ev.target.closest && ev.target.closest("a[href]");
+      if (!a) return;
+      var u = new URL(a.getAttribute("href"), location.href);
+      if (u.origin !== location.origin || !/^\/leitura\/?$/.test(u.pathname) || (u.hash && u.hash !== "#lista")) return;
+      var d = Object.assign({}, base); d.e = "clique"; enviar(d);
+    } catch (e) { /* medir nunca pode quebrar a página */ }
+  }, true);
   try {
-    var d = { p: location.pathname.replace(/index\.html$/, "") };
-    [["s", "utm_source"], ["m", "utm_medium"], ["c", "utm_campaign"], ["u", "utm_content"]].forEach(function (par) {
-      if (utm[par[1]]) d[par[0]] = utm[par[1]];
-    });
-    var interna = false;
+    var d = Object.assign({}, base);
     if (document.referrer) {
       var r = new URL(document.referrer).hostname.replace(/^www\./, "").toLowerCase();
-      if (r === "oceuavisa.com.br") interna = true; /* navegação dentro do site: não é uma nova visita */
-      else if (r && /^[a-z0-9.\-]{1,80}$/.test(r)) d.r = r;
+      if (r === "oceuavisa.com.br") return; /* navegação dentro do site: não é uma nova visita */
+      if (r && /^[a-z0-9.\-]{1,80}$/.test(r)) d.r = r;
     }
-    /* text/plain: pedido "simples", sem preflight; keepalive deixa a mensagem sair mesmo se a pessoa fechar a aba. */
-    var enviar = function (corpo) {
-      fetch(VISITAS_URL + "/v", {
-        method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(corpo),
-        credentials: "omit", referrerPolicy: "no-referrer", keepalive: true, cache: "no-store"
-      }).catch(function () {});
-    };
-    if (!interna) enviar(d);
-    /* Clique em "Quero a minha leitura": mais um contador do dia (mesmos campos + e:"clique"), nada de pessoa. */
-    document.addEventListener("click", function (ev) {
-      try {
-        var a = ev.target && ev.target.closest && ev.target.closest("a");
-        if (!a || !/quero a minha leitura/i.test(a.textContent || "")) return;
-        var c = {}; for (var k in d) c[k] = d[k];
-        c.e = "clique"; enviar(c);
-      } catch (e) { /* idem */ }
-    });
+    enviar(d);
   } catch (e) { /* medir nunca pode quebrar a página */ }
 })();
