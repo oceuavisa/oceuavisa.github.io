@@ -1,10 +1,14 @@
-/* Formulário da leitura (ETAPA-32 §2.2). Único JS do site além da página de entrega.
+/* Formulário da leitura (ETAPA-32 §2.2) + o Pix do pedido (Woovi, 28/11/2026).
    Sem cookie, sem localStorage, sem rastreador: nada do que a pessoa digita é guardado no navegador.
-   A API fica em window.OCA_CONFIG.API_URL (ativos/config.js). Vazia = modo demonstração. */
+   A API é a Lambda do pagamento (OCA_CONFIG.PAGAMENTO_URL): POST /pedido e o polling GET /cobranca/<id>.
+   Só compra de verdade com PIX_LIGADO = true; em localhost, /leitura/?pix=1 liga para conferir. Senão: demonstração. */
 (function () {
   "use strict";
   var CFG = window.OCA_CONFIG || {};
-  var DEMO = !CFG.API_URL;
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var forcar = local && new URLSearchParams(location.search).get("pix") === "1";
+  var URL_PED = (CFG.PAGAMENTO_URL || "").replace(/\/+$/, "");
+  var DEMO = !(URL_PED && (CFG.PIX_LIGADO === true || forcar));
   var $ = function (id) { return document.getElementById(id); };
   var form = $("form"), resumo = $("resumo");
   var dados = null;
@@ -137,12 +141,12 @@
     return o;
   }
 
-  /* ---------- data de entrega (agenda) ----------
-     Prévia no navegador: hoje + 2 dias, no fuso de Brasília. A data que vale é a da
-     agenda, que a Lambda (L6) devolve pela vaga do dia (max_por_dia) e grava no pedido. */
+  /* ---------- prazo ----------
+     Prévia no navegador: agora + 24 h, no fuso de Brasília. O prazo que vale é o que a Lambda grava quando o Pix
+     é confirmado (e vai no e-mail). */
   function dataEntrega() {
-    var d = new Date(Date.now() + 48 * 3600 * 1000);
-    try { return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" }); }
+    var d = new Date(Date.now() + (CFG.PRAZO_HORAS || 24) * 3600 * 1000);
+    try { return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às"); }
     catch (e) { return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2); }
   }
 
@@ -156,7 +160,7 @@
     $("r-aviso-hora").hidden = !d.sem_hora;
     var ol = $("r-perguntas"); ol.textContent = "";
     d.perguntas.forEach(function (q) { var li = document.createElement("li"); li.textContent = q; ol.appendChild(li); });
-    $("r-preco").textContent = CFG.PRECO_LANCAMENTO || "R$ 29,90";
+    $("r-preco").textContent = CFG.PRECO_VENDA || "R$ 9,90";
     $("r-entrega").textContent = dataEntrega();
     form.hidden = true; resumo.hidden = false;
     resumo.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -174,37 +178,86 @@
     $("btn-revisar").scrollIntoView({ block: "center" });
   });
 
-  /* ---------- pagamento ---------- */
+  /* ---------- pagamento: POST /pedido → QR → polling até "pago" ---------- */
+  var atual = null, timer = null, inicio = 0;
+  var BOTAO = "Pagar com Pix";
+
+  function falhaEnvio(msg) {
+    var b = $("btn-pagar"); b.disabled = false; b.textContent = BOTAO;
+    $("erro-envio").classList.add("on");
+    $("erro-envio").textContent = msg || "Não deu certo agora. Tente de novo em instantes. Nada foi cobrado.";
+  }
+
   $("btn-pagar").addEventListener("click", function () {
-    var b = this; b.disabled = true; $("erro-envio").textContent = "";
-    enviarPedido(dados).then(function (r) { location.href = r; }).catch(function (e) {
-      b.disabled = false; $("erro-envio").classList.add("on");
-      $("erro-envio").textContent = e && e.message ? e.message : "Não deu certo agora. Tente de novo em instantes. Nada foi cobrado.";
-    });
+    var b = this; b.disabled = true; b.textContent = "Gerando o Pix…"; $("erro-envio").textContent = "";
+    if (DEMO) {  /* DEMONSTRAÇÃO: não envia nem cobra nada. */
+      location.href = "/obrigado/?p=DEMO-" + Math.random().toString(36).slice(2, 8).toUpperCase() + "&demo=1";
+      return;
+    }
+    fetch(URL_PED + "/pedido", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; });
+    }).then(function (x) {
+      if (x.s === 200 && x.j.cobranca && x.j.cobranca.id) return mostrarPix(x.j);
+      if (x.s === 422 && x.j.crise) { $("btn-editar").click(); $("crise").hidden = false; $("crise").scrollIntoView({ block: "center" }); return falhaEnvio("Não vamos fazer esta leitura, e nada foi cobrado. Fale com alguém agora: CVV 188."); }
+      if (x.s === 422 && x.j.bloqueadas) return falhaEnvio("A pergunta " + x.j.bloqueadas.map(function (q) { return q.n + " (" + q.motivo + ")"; }).join(" e a ") + " fala de um assunto que a leitura não responde. Volte, troque e tente de novo. Nada foi cobrado.");
+      if (x.s === 422) return falhaEnvio("Falta algum dado no pedido. Volte, confira os campos e tente de novo. Nada foi cobrado.");
+      if (x.s === 429) return falhaEnvio("Muitas tentativas seguidas. Espere alguns minutos e tente de novo.");
+      falhaEnvio(x.j.erro);
+    }).catch(function () { falhaEnvio("Sem conexão. Confira a internet e tente de novo. Nada foi cobrado."); });
   });
 
-  /* PONTO DE ENTRADA DO PAGAMENTO (ETAPA-32, L6).
-     Contrato esperado da Lambda `oceuavisa-pedidos`:
-       POST {API_URL}/pedido   corpo = objeto de coletar()
-         200 → { pedido_id, pagamento_url }   (checkout do meio de pagamento; o retorno vai para /obrigado/?p=<pedido_id>)
-         422 → { crise: true } | { bloqueadas: [{ n: 1..3, motivo: "..." }] }   (compliance de entrada; nada é cobrado)
-         outro → erro genérico
-     O redirecionamento devolvido por esta função é para onde a pessoa vai. */
-  function enviarPedido(d) {
-    if (DEMO) {
-      /* DEMONSTRAÇÃO: não envia nem cobra nada. Gera um número só de exemplo. */
-      var n = "DEMO-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-      return Promise.resolve("/obrigado/?p=" + n + "&demo=1");
-    }
-    return fetch(CFG.API_URL + "/pedido", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d)
-    }).then(function (r) {
-      return r.json().then(function (j) { return { s: r.status, j: j }; });
-    }).then(function (x) {
-      if (x.s === 200 && x.j.pagamento_url) return x.j.pagamento_url;
-      if (x.s === 422 && x.j.crise) { $("btn-editar").click(); $("crise").hidden = false; throw new Error("Não vamos fazer esta leitura. Fale com alguém agora: CVV 188."); }
-      if (x.s === 422 && x.j.bloqueadas) throw new Error("Uma ou mais perguntas não podem ser respondidas. Volte, troque-as e tente de novo. Nada foi cobrado.");
-      throw new Error("Não deu certo agora. Tente de novo em instantes. Nada foi cobrado.");
-    });
+  function fase(f) {
+    $("pix-qr").hidden = f !== "qr";
+    $("pix-ok").hidden = f !== "pago";
+    $("pix-expirou").hidden = f !== "expirada";
   }
+
+  function mostrarPix(r) {
+    var c = r.cobranca;
+    atual = c.id; inicio = Date.now();
+    $("btn-pagar").hidden = true; $("btn-editar").hidden = true;
+    $("pix-pedido").textContent = r.pedido;
+    $("pix-ok-numero").textContent = r.pedido;
+    $("pix-ok-email").textContent = dados.email;
+    $("pix-teste").hidden = c.ambiente !== "sandbox";
+    $("pix-valor").textContent = c.valor || r.valor;
+    $("pix-copia").value = c.brcode || "";
+    if (c.qr_imagem) { $("pix-img").src = c.qr_imagem; $("pix-img").hidden = false; } else { $("pix-img").hidden = true; }
+    $("pagar").hidden = false; fase("qr");
+    $("pagar").scrollIntoView({ behavior: "smooth", block: "start" });
+    proxima();
+  }
+
+  function consultar() {
+    if (!atual) return;
+    fetch(URL_PED + "/cobranca/" + encodeURIComponent(atual), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return proxima();
+        if (d.status === "pago") { parar(); fase("pago"); $("pix-ok").focus(); return; }
+        if (d.status === "expirada") { parar(); fase("expirada"); return; }
+        proxima();
+      })
+      .catch(proxima);
+  }
+  function proxima() {  /* 3 s nos 2 primeiros minutos, depois 10 s; para em 35 min (o Pix vale 30) */
+    var t = Date.now() - inicio;
+    if (t > 35 * 60 * 1000) { parar(); fase("expirada"); return; }
+    timer = setTimeout(consultar, t < 120000 ? 3000 : 10000);
+  }
+  function parar() { if (timer) clearTimeout(timer); timer = null; }
+
+  $("pix-copiar").addEventListener("click", function () {
+    var t = $("pix-copia"); t.select();
+    var ok = function () { $("pix-copiar").textContent = "Copiado!"; setTimeout(function () { $("pix-copiar").textContent = "Copiar o código Pix"; }, 2500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, function () { document.execCommand("copy"); ok(); });
+    else { document.execCommand("copy"); ok(); }
+  });
+  $("pix-de-novo").addEventListener("click", function () {  /* um Pix novo = um pedido novo (o outro some em 2 dias) */
+    atual = null; $("pagar").hidden = true;
+    $("btn-pagar").hidden = false; $("btn-editar").hidden = false;
+    $("btn-pagar").disabled = false; $("btn-pagar").textContent = BOTAO; $("btn-pagar").click();
+  });
 })();

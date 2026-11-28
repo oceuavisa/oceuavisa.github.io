@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus pedidos — O Céu Avisa</title>
+<meta name="description" content="Acompanhe os seus pedidos, baixe o vídeo da sua leitura ou conteste um pedido.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B1026">
+<link rel="canonical" href="https://oceuavisa.com.br/pedidos/">
+<meta property="og:site_name" content="O Céu Avisa">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oceuavisa.com.br/pedidos/">
+<meta property="og:title" content="Meus pedidos — O Céu Avisa">
+<meta property="og:description" content="Acompanhe os seus pedidos, baixe o vídeo da sua leitura ou conteste um pedido.">
+<meta property="og:image" content="https://oceuavisa.com.br/ativos/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tales e Lira, os apresentadores de IA do canal O Céu Avisa, sobre um céu estrelado">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Meus pedidos — O Céu Avisa">
+<meta name="twitter:description" content="Acompanhe os seus pedidos, baixe o vídeo da sua leitura ou conteste um pedido.">
+<meta name="twitter:image" content="https://oceuavisa.com.br/ativos/og.jpg">
+<link rel="icon" href="/foto-perfil.png">
+<link rel="preload" href="/ativos/fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/ativos/config.js?v=20261128b"></script>
+<script src="/ativos/metrica.js"></script>
+<link rel="stylesheet" href="/ativos/site.css?v=20261128b">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="topo"><div class="wrap">
+  <a class="marca" href="/"><img src="/ativos/marca.svg" width="38" height="38" alt="">O Céu Avisa</a>
+  <nav aria-label="Principal">
+    <a class="opc" href="/#como-funciona">Como funciona</a>
+    <a class="opc" href="/perguntas/">Perguntas</a>
+    <a class="cta-mini so-venda" href="/leitura/">Quero a minha leitura</a>
+  </nav>
+</div></header>
+<main id="conteudo">
+<section><div class="wrap estreito">
+  <span class="sobre">Sua leitura</span>
+  <h1>Meus pedidos</h1>
+  <div class="modo-demo" id="demo" style="border-radius:10px;margin-bottom:16px" hidden>Modo demonstração: a área ainda não está ligada.</div>
+
+  <!-- 1. pedir o link (sem senha) -->
+  <div id="entrar" hidden>
+    <p class="lead">Digite o e-mail que você usou no pedido. Mandamos um link para abrir os seus pedidos, <strong>sem senha</strong>. O link vale por 30 minutos.</p>
+    <form id="form-link" novalidate>
+      <div class="campo"><label for="link-email">E-mail do pedido</label>
+        <input id="link-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="e-link-email"><div class="erro" id="e-link-email" role="alert"></div></div>
+      <div class="isca" aria-hidden="true"><label for="link-site">Não preencha este campo</label><input id="link-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+      <button class="btn cheio" type="submit" id="link-btn">Mandar o link</button>
+    </form>
+    <div class="ok-lista" id="link-ok" role="status" tabindex="-1" hidden></div>
+    <div class="aviso info" id="link-erro" role="alert" hidden></div>
+    <p class="suave pequeno" style="margin-top:18px">O link chega de <strong>leitura@oceuavisa.com.br</strong>. Não chegou? Olhe a caixa de spam ou de promoções. Sem acesso ao e-mail? Escreva para <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a> com o número do pedido.</p>
+  </div>
+
+  <!-- 2. a lista -->
+  <div id="area" hidden>
+    <p class="lead" id="area-intro">Os pedidos deste e-mail. O vídeo fica disponível por <strong>30 dias</strong> depois da entrega: baixe para guardar.</p>
+    <p class="suave pequeno" id="carregando" role="status">Carregando os seus pedidos…</p>
+    <div id="lista"></div>
+    <p class="suave pequeno" style="margin-top:20px">Por segurança, esta página fica aberta por 2 horas. Depois, é só pedir um link novo. <button class="btn sec" type="button" id="sair" style="min-height:40px;padding:6px 16px;margin-left:6px">Sair</button></p>
+  </div>
+
+  <template id="tpl-pedido">
+    <article class="cartao pedido" style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
+        <h2 style="margin:0;font-size:1.2rem" class="p-numero"></h2>
+        <span class="selo p-status"></span>
+      </div>
+      <ol class="passos" aria-label="Andamento do pedido"><li>Pago</li><li>Em produção</li><li>Em conferência</li><li>Entregue</li></ol>
+      <p class="p-info suave pequeno" style="margin:6px 0 12px"></p>
+      <details class="p-perguntas"><summary>As perguntas do pedido</summary><ol></ol></details>
+      <div class="p-video" hidden>
+        <video class="p-player" controls playsinline preload="none" style="width:100%;max-width:360px;display:block;margin:14px auto;border-radius:12px;background:#000"></video>
+        <div style="display:grid;gap:10px;margin-top:8px">
+          <a class="btn cheio p-baixar" href="#" download>Baixar o vídeo</a>
+          <a class="btn sec cheio p-pdf" href="#" hidden>Baixar o PDF</a>
+        </div>
+        <p class="suave pequeno p-validade" style="margin:10px 0 0"></p>
+      </div>
+      <button class="btn sec p-abrir-video" type="button" hidden>Assistir e baixar o vídeo</button>
+      <div class="aviso info p-contestacao" hidden></div>
+      <details class="p-contestar" style="margin-top:14px">
+        <summary>Contestar este pedido</summary>
+        <form class="form-contestar" novalidate style="margin-top:12px">
+          <div class="campo"><label>Motivo
+            <select name="motivo" required>
+              <option value="">Escolha…</option>
+              <option value="atraso">A leitura não chegou no prazo</option>
+              <option value="defeito">O vídeo não abre ou veio com defeito</option>
+              <option value="dados">Dados errados (nome, data, cidade)</option>
+              <option value="pergunta">A leitura não respondeu a minha pergunta</option>
+              <option value="cancelar">Quero cancelar antes da entrega</option>
+              <option value="outro">Outro motivo</option>
+            </select></label></div>
+          <div class="campo"><label>Conte o que aconteceu<span class="dica">Até 1000 caracteres. Uma pessoa da equipe lê e responde por e-mail em até 2 dias úteis.</span>
+            <textarea name="texto" rows="4" maxlength="1000" required></textarea></label></div>
+          <div class="erro c-erro" role="alert"></div>
+          <button class="btn cheio" type="submit">Enviar a contestação</button>
+          <p class="suave pequeno" style="margin-top:10px">Reembolso: quando cabe (veja os <a href="/termos.html#reembolso">termos</a>), ele volta pelo Pix, no mesmo valor.</p>
+        </form>
+        <div class="ok-lista c-ok" role="status" hidden></div>
+      </details>
+    </article>
+  </template>
+
+  <div class="aviso crise" id="crise" role="alert" hidden><strong>Pare um instante.</strong> Se você está pensando em se machucar, fale com alguém agora: <strong>CVV, 188</strong> (gratuito, 24 horas, cvv.org.br). Em risco imediato, ligue <strong>190</strong> ou <strong>192</strong>.</div>
+  <div class="aviso info" style="margin-top:22px"><strong>Feito por IA, para reflexão e entretenimento.</strong> As cartas são sorteadas pelo código, e a seed de cada sorteio aparece no vídeo (confira na <a href="/sorteio/">página do sorteio</a>). Os seus dados e o vídeo são apagados 30 dias depois da entrega; quer apagar antes? Escreva para <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a>. <a href="/privacidade.html">Privacidade</a>.</div>
+</div></section>
+</main>
+<footer class="rodape-site"><div class="wrap">
+  <div>
+    <p><strong>O Céu Avisa</strong> · astrologia e tarô sobre o mundo</p>
+    <p><span class="selo">Conteúdo feito com IA</span> Tales e Lira são personagens de computador; textos e vozes são gerados por IA. Astrologia e tarô são para reflexão e entretenimento.</p>
+    <p>Contato: <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a> · CNPJ 69.800.329/0001-33</p>
+  </div>
+  <nav aria-label="Rodapé">
+    <a class="so-venda" href="/leitura/">Pedir leitura</a>
+    <a href="/perguntas/">Perguntas</a>
+    <a href="/privacidade.html">Privacidade</a>
+    <a href="/termos.html">Termos</a>
+    <a href="https://www.youtube.com/channel/UC0RSvlqVQVnGeF4RLn_7RAg">YouTube</a>
+    <a href="https://www.instagram.com/oceuavisa">Instagram</a>
+    <a href="https://www.tiktok.com/@oceuavisa">TikTok</a>
+  </nav>
+</div></footer>
+<script src="/ativos/pedidos.js?v=20261128b"></script>
+</body>
+</html>

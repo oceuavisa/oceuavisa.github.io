@@ -181,3 +181,19 @@ html[data-venda="espera"] .nao-espera{display:none!important}
 .dupla-mini img{width:64px;height:64px;border-radius:50%;border:2px solid rgba(232,185,74,.5);object-fit:cover}
 .sair-lista summary{cursor:pointer;color:var(--suave);font-size:.95rem}
 .sair-lista[open] summary{margin-bottom:12px}
+/* Pagar com Pix (/leitura/#pix, ativos/pix.js) */
+.pix-qr{display:grid;gap:10px;justify-items:center;text-align:center}
+.pix-qr img{width:240px;height:240px;max-width:100%;background:#fff;border-radius:12px;padding:8px}
+.pix-qr label{justify-self:start;font-weight:600}
+.pix-qr textarea{width:100%;font:600 .8rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;resize:none}
+.pix-valor{font-size:1.15rem;margin:0}
+
+/* Meus pedidos (/pedidos/, ativos/pedidos.js): o andamento do pedido */
+.passos{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0;margin:16px 0 4px;counter-reset:p}
+.passos li{position:relative;text-align:center;font-size:.78rem;line-height:1.3;color:var(--suave);padding-top:22px}
+.passos li::before{content:"";position:absolute;top:0;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--borda)}
+.passos li.feito{color:var(--marfim)}
+.passos li.feito::before{background:var(--ouro)}
+.passos li[aria-current]{font-weight:700}
+.pedido select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--borda);background:var(--noite2);color:var(--marfim);font:inherit;padding:10px 12px}
+.pedido details>summary{cursor:pointer;color:var(--ciano)}

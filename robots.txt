@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /obrigado/
 Disallow: /minha-leitura/
+Disallow: /pedidos/
 Disallow: /tiktok/
 
 Sitemap: https://oceuavisa.com.br/sitemap.xml

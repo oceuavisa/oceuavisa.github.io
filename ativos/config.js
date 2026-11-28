@@ -9,8 +9,8 @@ window.OCA_CONFIG = {
      "fechada" = nem venda nem lista: /leitura/ diz "ainda não abrimos". */
   MODO: "espera",
 
-  /* Function URL da Lambda `oceuavisa-pedidos` (https, sem barra no fim). Vazia = formulário do pedido
-     em MODO DEMONSTRAÇÃO (valida e vai para /obrigado/ sem enviar nem cobrar). */
+  /* (antigo) Lambda `oceuavisa-pedidos` da ETAPA-32: substituída pela Lambda do pagamento (PAGAMENTO_URL),
+     que recebe o pedido e o Pix. Fica vazia. */
   API_URL: "",
 
   /* Function URL da Lambda `oceuavisa-lista-espera` (https, sem barra no fim), impressa pelo
@@ -30,6 +30,21 @@ window.OCA_CONFIG = {
      escrito no HTML: `grep -n "cupom\|29,90" index.html privacidade.html` e troque lá também. */
   CUPOM_DIAS: 30,     /* validade: dias depois da abertura dos pedidos */
 
+  /* COMPRA COM PIX (Woovi, 28/11): o formulário de /leitura/ manda POST /pedido à Lambda do pagamento e mostra o
+     Pix no resumo (ativos/leitura.js). false = o formulário fica em demonstração (não cobra).
+     LANÇAR (só com o ok do Eduardo): MODO "aberta" + PIX_LIGADO true + `implantar_pagamento.sh publico producao`.
+     Em localhost, `/leitura/?pix=1` liga o formulário e a compra para conferir (contra o ambiente da Lambda). */
+  PIX_LIGADO: false,
+  /* Function URL da Lambda `oceuavisa-leitura-pagamento` (ferramentas/leitura/aws/implantar_pagamento.sh url). */
+  PAGAMENTO_URL: "https://6yvv5dfp4xxs3wn6vpqn5gj6my0vsgvz.lambda-url.us-east-1.on.aws",
+
+  /* PREÇO DA VENDA (28/11): R$ 9,90 de entrada. Só MOSTRA: quem cobra é a Lambda (env PRECO_CENTAVOS de
+     implantar_pagamento.sh). Trocar os dois juntos. */
+  PRECO_VENDA: "R$ 9,90",
+  PRAZO_HORAS: 24,
+
+  /* Cupom de fundador (só o texto antigo de /leitura/ no modo "espera"). Decisão do Eduardo, 28/11/2026: sem cupom
+     na venda ("não teve nenhum verdadeiro, tudo foi teste"); R$ 9,90 para todos e a Lambda ignora o código. */
   PRECO_LANCAMENTO: "R$ 29,90",
   PRECO_CHEIO: "R$ 49,90"
 };
@@ -39,5 +54,9 @@ window.OCA_CONFIG.VENDA_ABERTA = window.OCA_CONFIG.MODO === "aberta";
 document.documentElement.setAttribute("data-preco", window.OCA_CONFIG.PRECO === "esconder" ? "esconder" : "mostrar");
 
 /* Sem este script o site fica no modo seguro: sem venda e sem lista (data-venda ausente = fechada). */
+(function () {  /* em localhost, ?pix=1 abre a venda para conferir (nunca no domínio) */
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (local && /[?&]pix=1\b/.test(location.search)) { window.OCA_CONFIG.MODO = "aberta"; window.OCA_CONFIG.VENDA_ABERTA = true; }
+})();
 document.documentElement.setAttribute("data-venda",
   ["aberta", "espera"].indexOf(window.OCA_CONFIG.MODO) >= 0 ? window.OCA_CONFIG.MODO : "fechada");

@@ -50,7 +50,7 @@
   <p>Esta política vale para o site <strong>O Céu Avisa</strong>, para a <strong>leitura personalizada</strong> oferecida nele, para os perfis do canal nas redes sociais e para a <strong>ferramenta interna de publicação</strong> da equipe do canal.</p>
 
   <h2>1. Quem é o responsável</h2>
-  <p>Quem responde pelo tratamento dos seus dados é <strong>O Céu Avisa</strong> (controlador, na LGPD). Pedidos sobre os seus dados — acesso, correção, exclusão, sair da lista de espera — e dúvidas sobre esta política vão para <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a>.</p>
+  <p>Quem responde pelo tratamento dos seus dados é <strong>O Céu Avisa — CNPJ 69.800.329/0001-33</strong> (controlador, na LGPD), que também recebe os pagamentos das leituras. Pedidos sobre os seus dados — acesso, correção, exclusão, sair da lista de espera — e dúvidas sobre esta política vão para <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a>.</p>
 
   <h2>2. Quando você só visita o site</h2>
   <p>O site <strong>não usa cookie</strong> e não mostra anúncios. Contamos as visitas com um contador nosso, que roda na Amazon Web Services (AWS), sem ferramenta de terceiros para isso. Ao abrir uma página, o seu navegador manda uma mensagem curta com o <strong>endereço da página</strong>, os parâmetros <code>utm_</code> do link (a rede social, o vídeo, a campanha) e <strong>só o domínio</strong> do site de onde você veio (por exemplo, youtube.com). Se você clicar num botão da lista de espera ou em “Quero a minha leitura”, a mesma mensagem leva também a informação de que houve esse clique. Ela é somada a um número do dia: não guardamos o seu endereço IP, o seu aparelho, o seu navegador, o seu país nem qualquer identificador, e não gravamos nada no seu navegador. Por isso não dá para saber quem você é nem acompanhar você de uma visita para outra, e o número contado não é dado pessoal. Os números servem só para saber quais vídeos levam gente ao site. Quem tem o sinal "Não rastrear" (ou o Global Privacy Control) ligado no navegador não é contado. O serviço que hospeda as páginas (o GitHub Pages) também registra dados técnicos de acesso, como endereço IP e tipo de navegador, conforme a política dele.</p>
@@ -63,7 +63,8 @@
     <li>as suas 3 perguntas.</li>
   </ul>
   <p>Usamos esses dados <strong>somente para fazer, entregar e dar suporte à sua leitura</strong>, e para cumprir obrigações legais (como a nota fiscal). As perguntas podem revelar <strong>dados pessoais sensíveis</strong> (saúde, religião, vida sexual e outros). Por isso, pedimos o seu <strong>consentimento específico e destacado</strong>, numa caixa própria, que vem desmarcada. As perguntas <strong>não são usadas para treinar IA</strong> nem para marketing.</p>
-  <p><strong>Apagamos tudo em 30 dias:</strong> o pedido, as perguntas, o vídeo e o PDF, no armazenamento da nuvem e nos computadores da equipe. Depois disso, ficam apenas o mínimo para obrigação fiscal e auditoria: número do pedido, valor, data, o e-mail em forma de <em>hash</em> (não legível), as seeds dos sorteios e um <em>hash</em> das perguntas (que não permite ler o texto). Você pode pedir a exclusão antes dos 30 dias, pelo e-mail acima.</p>
+  <p><strong>Pedido sem pagamento:</strong> se o Pix não for pago, o pedido (com os seus dados) é apagado em até 2 dias. <strong>Meus pedidos:</strong> para você acompanhar, baixar o vídeo e contestar, mandamos ao seu e-mail um link de acesso sem senha, que vence (30 minutos quando pedido no site; alguns dias nos e-mails do pedido). O link leva só um código, não o seu e-mail, e a página não usa cookie.</p>
+  <p><strong>Apagamos tudo em 30 dias depois da entrega:</strong> o pedido, as perguntas e o vídeo, no armazenamento da nuvem e nos computadores da equipe (a exclusão automática da nuvem roda em até 35 dias da última mudança no pedido). Depois disso, ficam apenas o mínimo para obrigação fiscal e auditoria: número do pedido, valor, data, o e-mail em forma de <em>hash</em> (não legível), as seeds dos sorteios e um <em>hash</em> das perguntas (que não permite ler o texto). Você pode pedir a exclusão antes dos 30 dias, pelo e-mail acima.</p>
   <p>Perguntas que a leitura não responde (doença, morte, aposta e outras, veja as <a href="/perguntas/">perguntas frequentes</a>) são barradas antes do pagamento. Se uma pergunta que fale de risco à vida chegar à nossa triagem, não fazemos a leitura, não cobramos e indicamos o <strong>CVV, 188</strong>.</p>
 
   <h2 id="lista-de-espera">3-A. A lista de espera da leitura</h2>
@@ -77,8 +78,8 @@
   <h2>4. Quem trata os dados por nós (operadores)</h2>
   <p>Para entregar a leitura, usamos estes serviços, que tratam os dados sob nossas instruções:</p>
   <ul>
-    <li><strong>Amazon Web Services (AWS)</strong>: recebe os pedidos, guarda a leitura até a entrega e envia o e-mail. Os dados ficam em armazenamento privado e criptografado, com exclusão automática em 30 dias.</li>
-    <li><strong>Mercado Pago</strong> <span class="suave pequeno">(ou outro meio de pagamento que o canal passar a usar; esta lista é atualizada)</span>: processa o Pix e o cartão. Nós <strong>não vemos nem guardamos</strong> número de cartão. O pagamento segue a política do próprio meio de pagamento.</li>
+    <li><strong>Amazon Web Services (AWS)</strong>: recebe os pedidos, guarda a leitura até a entrega e envia os e-mails do pedido (Amazon SES, remetente leitura@oceuavisa.com.br). Os dados ficam em armazenamento privado e criptografado, com exclusão automática (veja a seção 3).</li>
+    <li><strong>Woovi</strong> (Woovi Instituição de Pagamento): gera e recebe o Pix. A cobrança não leva o seu nome, e-mail nem perguntas, só o número interno e o valor. Do pagamento guardamos só o identificador da transação e o horário; nome, CPF e banco de quem pagou, que o Pix informa, são descartados. O pagamento segue também a política da Woovi.</li>
     <li><strong>Provedor de IA</strong> (hoje Google Gemini, com a Amazon Bedrock de reserva): recebe o céu calculado e as cartas sorteadas, e as suas perguntas, para escrever a interpretação. Esses provedores não devem usar os dados para treinar modelos, nos termos dos serviços contratados. <!-- PENDENTE: conferir o contrato de cada provedor (lista no README do site) --></li>
   </ul>
   <p>Alguns desses serviços podem processar dados fora do Brasil; nesse caso, a transferência segue a LGPD (art. 33). <!-- PENDENTE: revisar com advogado (lista no README do site) --></p>
@@ -104,7 +105,7 @@
   <p>Nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode pedir confirmação do tratamento, acesso, correção, anonimização, eliminação, informação sobre com quem compartilhamos os dados e <strong>revogação do consentimento</strong>, pelo e-mail <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a>. Respondemos em até 15 dias. Revogar o consentimento antes da entrega cancela a leitura e dá direito ao reembolso. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
 
   <h2>9. Segurança</h2>
-  <p>Usamos conexão segura (HTTPS), armazenamento privado e criptografado, links de entrega com validade de 30 dias e acesso restrito à equipe. Nenhum sistema é 100% seguro; se houver incidente que envolva os seus dados, avisaremos você e a ANPD, como a lei manda.</p>
+  <p>Usamos conexão segura (HTTPS), armazenamento privado e criptografado, links de acesso com validade curta, links de download que valem 1 hora e acesso restrito à equipe. Nenhum sistema é 100% seguro; se houver incidente que envolva os seus dados, avisaremos você e a ANPD, como a lei manda.</p>
 
   <h2>10. Mudanças</h2>
   <p>Podemos atualizar esta política. A data no alto indica a versão em vigor, e mudanças relevantes serão avisadas no site.</p>
@@ -115,7 +116,7 @@
   <div>
     <p><strong>O Céu Avisa</strong> · astrologia e tarô sobre o mundo</p>
     <p><span class="selo">Conteúdo feito com IA</span> Tales e Lira são personagens de computador; textos e vozes são gerados por IA. Astrologia e tarô são para reflexão e entretenimento.</p>
-    <p>Contato: <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a></p>
+    <p>Contato: <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a> · CNPJ 69.800.329/0001-33</p>
   </div>
   <nav aria-label="Rodapé">
     <a class="so-venda" href="/leitura/">Pedir leitura</a>
