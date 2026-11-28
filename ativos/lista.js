@@ -16,7 +16,7 @@
   var $ = function (id) { return document.getElementById(id); };
   if (!$("form-lista")) return;
   if (DEMO) $("lista-demo").hidden = false;
-  var VERSAO = "lista-espera-v2";
+  var VERSAO;  /* 28/11: sem cupom de fundador (decisão do Eduardo); sem `versao`, a Lambda grava o consentimento v1 (só o aviso) e não gera cupom */
   var BOTAO = "Quero o meu cupom";
 
   /* ---------- números do cupom (config.js) ---------- */
@@ -49,7 +49,7 @@
   function enviar(rota, corpo) {
     if (DEMO) return new Promise(function (ok) {
       var j = { ok: true };
-      if (rota === "/inscrever") j.cupom = { codigo: "FUNDADOR-DEMO" };
+      /* 28/11: sem cupom de fundador */
       setTimeout(function () { ok({ status: 200, json: j }); }, 300);
     });
     return fetch(URL_LISTA + rota, {
