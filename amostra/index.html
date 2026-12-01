@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uma pergunta para 2027, grátis, em vídeo — O Céu Avisa</title>
+<meta name="description" content="Faça uma pergunta sobre 2027. A Lira tira 3 cartas, o Tales lê o seu mapa, e você assiste à resposta num vídeo de 4 minutos, de graça. Uma prévia por pessoa. Feita com IA.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B1026">
+<link rel="canonical" href="https://oceuavisa.com.br/amostra/">
+<meta property="og:site_name" content="O Céu Avisa">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oceuavisa.com.br/amostra/">
+<meta property="og:title" content="Uma pergunta para 2027, grátis, em vídeo — O Céu Avisa">
+<meta property="og:description" content="A Lira tira 3 cartas, o Tales lê o seu mapa, e você assiste à resposta à sua pergunta sobre 2027. Uma prévia grátis por pessoa. Feita com IA.">
+<meta property="og:image" content="https://oceuavisa.com.br/ativos/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tales e Lira, os apresentadores de IA do canal O Céu Avisa, sobre um céu estrelado">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Uma pergunta para 2027, grátis, em vídeo — O Céu Avisa">
+<meta name="twitter:description" content="A Lira tira 3 cartas, o Tales lê o seu mapa, e você assiste à resposta à sua pergunta sobre 2027. Uma prévia grátis por pessoa.">
+<meta name="twitter:image" content="https://oceuavisa.com.br/ativos/og.jpg">
+<link rel="icon" href="/foto-perfil.png">
+<link rel="preload" href="/ativos/fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/ativos/config.js"></script>
+<script src="/ativos/metrica.js"></script>
+<link rel="stylesheet" href="/ativos/site.css?v=20261120a">
+<link rel="stylesheet" href="/ativos/amostra.css?v=20261201a">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="topo"><div class="wrap">
+  <a class="marca" href="/"><img src="/ativos/marca.svg" width="38" height="38" alt="">O Céu Avisa</a>
+  <nav aria-label="Principal">
+    <a class="opc" href="/#como-funciona">Como funciona</a>
+    <a class="opc" href="/perguntas/">Perguntas</a>
+    <a class="cta-mini" href="/leitura/#lista">Lista de espera</a>
+  </nav>
+</div></header>
+<main id="conteudo">
+
+<section class="hero-amostra" id="hero-amostra"><div class="wrap estreito">
+  <span class="sobre">Prévia grátis · uma por pessoa</span>
+  <h1>Uma pergunta para 2027</h1>
+  <p class="lead">Você faz <strong>uma pergunta</strong>. A Lira tira 3 cartas, o Tales lê o seu mapa e os próximos meses do céu, e você assiste à resposta num <strong>vídeo de cerca de 4 minutos</strong>, falado pelo seu nome. De graça, sem senha nem cadastro.</p>
+  <p class="pequeno suave"><span class="selo">Feito com IA</span> Tales e Lira são personagens de computador; o texto e as vozes são gerados por IA. As cartas são sorteadas por um programa, nunca pela IA. Para maiores de 18 anos, para reflexão e entretenimento.</p>
+</div></section>
+
+<noscript><section><div class="wrap estreito"><div class="aviso">Esta página precisa de JavaScript para enviar a sua pergunta e mostrar o vídeo. Ative o JavaScript no navegador e recarregue.</div></div></section></noscript>
+
+<!-- 0. Antes da abertura / sem serviço configurado -->
+<section id="t-fechada" hidden><div class="wrap estreito">
+  <div class="cartao"><h2>Ainda não abriu</h2>
+    <p id="fechada-texto"></p>
+    <p><a class="btn" href="/leitura/#lista">Entrar na lista de espera</a></p></div>
+</div></section>
+
+<!-- 1. Formulário -->
+<section id="t-form" hidden><div class="wrap estreito">
+  <div class="aviso info"><strong>Uma prévia por pessoa.</strong> Ela é ligada ao seu mapa (data, hora e cidade), ao seu e-mail e a este aparelho. Pense bem na pergunta: não dá para fazer outra depois.</div>
+
+  <form id="form-amostra" novalidate>
+    <fieldset>
+      <legend>Quem é você</legend>
+      <div class="campo"><label for="a-nome">Seu primeiro nome <span class="dica">É como a Lira e o Tales vão chamar você, em voz alta.</span></label>
+        <input id="a-nome" name="nome" type="text" autocomplete="given-name" maxlength="40" required aria-describedby="e-a-nome"><div class="erro" id="e-a-nome" role="alert"></div></div>
+      <details class="pron"><summary>Como se pronuncia? (opcional)</summary>
+        <div class="campo"><label for="a-pron">Escrito do jeito que se fala <span class="dica">Ex.: "Raiane" para Rayane. A IA lê o que está aqui.</span></label>
+          <input id="a-pron" name="pronuncia" type="text" maxlength="60" autocomplete="off"></div></details>
+      <div class="campo"><label for="a-email">Seu e-mail <span class="dica">Só para evitar prévias repetidas e, se você quiser, avisar quando a leitura completa abrir.</span></label>
+        <input id="a-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="e-a-email"><div class="erro" id="e-a-email" role="alert"></div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Quando e onde você nasceu</legend>
+      <div class="linha dois">
+        <div class="campo"><label for="a-data">Data de nascimento</label>
+          <input id="a-data" name="data" type="date" min="1900-01-01" autocomplete="bday" required aria-describedby="e-a-data"><div class="erro" id="e-a-data" role="alert"></div></div>
+        <div class="campo"><label for="a-hora">Hora de nascimento</label>
+          <input id="a-hora" name="hora" type="time" aria-describedby="e-a-hora"><div class="erro" id="e-a-hora" role="alert"></div></div>
+      </div>
+      <label class="marca-check" for="a-semhora"><input type="checkbox" id="a-semhora" name="sem_hora"><span>Não sei a hora. Tudo bem: a leitura sai sem o ascendente.</span></label>
+      <div class="campo"><label for="a-cidade">Cidade de nascimento <span class="dica">Com o estado, assim: Gravataí, RS.</span></label>
+        <input id="a-cidade" name="cidade" type="text" autocomplete="off" maxlength="80" required aria-describedby="e-a-cidade"><div class="erro" id="e-a-cidade" role="alert"></div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>A sua pergunta sobre 2027</legend>
+      <div class="campo"><label for="a-pergunta">O que você quer saber? <span class="dica">Trabalho, dinheiro, amor, mudança, decisão... Até 200 caracteres.</span></label>
+        <textarea id="a-pergunta" name="pergunta" maxlength="200" rows="4" required aria-describedby="e-a-pergunta a-cont"></textarea>
+        <div class="contador" id="a-cont" aria-hidden="true">0/200</div>
+        <div class="erro" id="e-a-pergunta" role="alert"></div></div>
+      <p class="pequeno suave">A leitura não responde sobre morte, doença, gravidez ou tratamento, processo na Justiça, aposta ou investimento, eleição, nem sobre menores de idade. É reflexão e entretenimento, não previsão. Se você está num momento difícil, o <strong>CVV, 188</strong>, atende de graça, 24 horas.</p>
+    </fieldset>
+
+    <div class="isca" aria-hidden="true"><label for="a-site">Não preencha este campo</label><input id="a-site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+    <div id="turnstile" class="turnstile"></div>
+
+    <div class="destaque">
+      <label class="marca-check" for="a-18"><input type="checkbox" id="a-18" name="maior_18" aria-describedby="e-a-18"><span>Tenho <strong>18 anos ou mais</strong>.</span></label>
+      <div class="erro" id="e-a-18" role="alert"></div>
+      <label class="marca-check" for="a-ia"><input type="checkbox" id="a-ia" name="ia_entretenimento" aria-describedby="e-a-ia"><span>Entendi que o texto e a voz são <strong>feitos por IA</strong>, para reflexão e entretenimento, e que não é conselho médico, jurídico, financeiro nem psicológico.</span></label>
+      <div class="erro" id="e-a-ia" role="alert"></div>
+      <label class="marca-check" for="a-consent"><input type="checkbox" id="a-consent" name="consentimento_previa" aria-describedby="e-a-consent"><span>Li e aceito os <a href="/amostra/termos/" target="_blank" rel="noopener">termos</a> e a <a href="/amostra/privacidade/" target="_blank" rel="noopener">política de privacidade</a> da prévia e <strong>autorizo o uso dos meus dados (nome, nascimento, pergunta e e-mail) só para fazer esta prévia</strong>.</span></label>
+      <div class="erro" id="e-a-consent" role="alert"></div>
+    </div>
+    <label class="marca-check" for="a-novidades"><input type="checkbox" id="a-novidades" name="novidades_email"><span><span class="suave">(opcional)</span> Quero receber um e-mail quando a leitura completa abrir. Posso sair quando quiser.</span></label>
+
+    <div class="aviso info" id="f-erro" role="alert" hidden></div>
+    <button class="btn cheio" type="submit" id="a-enviar">Ver a minha prévia</button>
+    <p class="pequeno suave" style="margin-top:12px">O vídeo pode levar alguns minutos: se o estúdio estiver dormindo, acordar leva até uns 7. Você acompanha tudo na tela seguinte e pode guardar o link para voltar depois.</p>
+  </form>
+</div></section>
+
+<!-- 2. Progresso e resultado -->
+<section id="t-prog" hidden><div class="wrap estreito">
+  <span class="sobre">Sua prévia</span>
+  <h1 id="p-titulo" class="h1-menor">Estamos preparando a sua prévia</h1>
+  <p class="suave">Pergunta: <em id="p-pergunta"></em></p>
+
+  <div class="aviso info" id="p-rede" role="status" hidden>Perdi a conexão por um instante. Continuo tentando; a sua prévia segue sendo feita.</div>
+
+  <div id="quadro-passos" class="cartao espera">
+    <div class="roda-box" aria-hidden="true">
+      <svg id="roda" class="roda" viewBox="0 0 120 120" width="120" height="120" focusable="false">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#E8B94A" stroke-opacity=".55" stroke-width="1.5"/>
+        <circle cx="60" cy="60" r="38" fill="none" stroke="#5CE1E6" stroke-opacity=".5" stroke-dasharray="3 5"/>
+        <g stroke="#E8B94A" stroke-opacity=".4"><path d="M60 6v14M60 100v14M6 60h14M100 60h14M22 22l10 10M88 88l10 10M98 22L88 32M32 88l-10 10"/></g>
+        <circle cx="60" cy="6" r="4" fill="#E8B94A"/><circle cx="98" cy="60" r="3" fill="#5CE1E6"/><circle cx="34" cy="92" r="3.5" fill="#9C8CFF"/>
+      </svg>
+    </div>
+    <ol id="passos" class="passos" aria-label="Etapas da sua prévia"></ol>
+    <p id="p-tempo" class="tempo" role="status" aria-live="polite"></p>
+    <p id="p-dica" class="suave pequeno"></p>
+    <div id="p-frio" class="aviso info" hidden><strong>O estúdio está acordando.</strong> Para não gastar à toa, o servidor fica desligado quando ninguém está usando. Acordar leva até uns <strong>7 minutos</strong>, só na primeira prévia. Pode deixar esta aba aberta ou guardar o link abaixo e voltar.</div>
+    <div id="p-semservico" class="aviso" hidden><strong>O nosso estúdio ainda está sendo montado.</strong> A sua pergunta está guardada com segurança e será respondida assim que ele ligar. Guarde o link abaixo e volte mais tarde.</div>
+  </div>
+
+  <div id="p-erro" class="aviso crise" role="alert" hidden>
+    <p id="p-erro-texto"></p>
+    <button class="btn" type="button" id="p-erro-nova" hidden>Tentar de novo</button>
+  </div>
+
+  <div id="bloco-video" class="video-bloco" hidden>
+    <h2 class="h2-menor">Assista</h2>
+    <video id="video" controls playsinline preload="metadata" controlslist="nodownload" aria-label="Vídeo da sua prévia"></video>
+    <p id="video-legenda" class="suave pequeno" role="status"></p>
+    <div class="acoes" id="v-acoes">
+      <button class="btn" type="button" id="v-baixar" hidden>Baixar o vídeo</button>
+      <button class="btn sec" type="button" id="v-compartilhar">Compartilhar</button>
+    </div>
+    <p id="v-copiado" class="suave pequeno" role="status" hidden></p>
+  </div>
+
+  <div id="bloco-cartas" class="bloco" hidden>
+    <h2 class="h2-menor">As suas 3 cartas</h2>
+    <p class="suave pequeno">Sorteadas por um programa, antes de a IA escrever qualquer coisa. Toque para virar.</p>
+    <div id="cartas" class="cartas"></div>
+    <p class="pequeno"><a id="link-sorteio" href="/sorteio/" hidden>Conferir o sorteio</a></p>
+  </div>
+
+  <details id="bloco-texto" class="bloco" hidden>
+    <summary>Ler o texto da sua prévia</summary>
+    <div id="texto-falas" class="texto-falas"></div>
+  </details>
+
+  <!-- Pronto: corte para Stories e cupom D14 -->
+  <div id="t-pronto" hidden>
+    <div id="bloco-stories" class="cartao stories" hidden>
+      <span class="sobre">Corte para Stories · 15 a 30 s</span>
+      <h2 class="h2-menor">Poste e ganhe a leitura completa</h2>
+      <p>Poste o corte nos <strong>Stories do Instagram marcando <span class="marc">@oceuavisa</span></strong> e deixe no ar por <strong>12 horas ou mais</strong>. Quem faz isso ganha <strong>1 leitura completa grátis</strong>. O seu código está no vídeo: <span class="marc" id="s-codigo"></span></p>
+      <div class="acoes"><button class="btn" type="button" id="s-baixar">Baixar o corte para Stories</button><button class="btn sec" type="button" id="s-compartilhar">Postar agora</button></div>
+
+      <form id="form-cupom" novalidate>
+        <div class="campo"><label for="c-ig">Seu @ no Instagram <span class="dica">Depois de postar, escreva o seu usuário aqui para a gente conferir.</span></label>
+          <input id="c-ig" name="instagram" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text" maxlength="40" placeholder="@seu.usuario" aria-describedby="e-c-ig"><div class="erro" id="e-c-ig" role="alert"></div></div>
+        <div class="aviso info" id="c-erro" role="alert" hidden></div>
+        <button class="btn cheio" type="submit" id="c-enviar">Pedir a minha leitura grátis</button>
+      </form>
+      <div id="cupom-estado" class="ok-lista" role="status" hidden>
+        <p id="cupom-texto"></p>
+        <code class="cupom-codigo" id="cupom-cod" hidden></code>
+        <p id="cupom-regra" class="pequeno suave" hidden></p>
+      </div>
+      <ul class="lista pequeno suave regras-cupom">
+        <li>A conta do Instagram precisa estar <strong>aberta</strong> enquanto conferimos.</li>
+        <li>Conferimos à mão, <strong>às 9h e às 21h</strong>. Não mandamos direct: o resultado aparece nesta página (guarde o link).</li>
+        <li>O cupom vale por <strong><span class="cupom-dias">30</span> dias depois que a venda da leitura completa abrir</strong>. Um por conta e por prévia.</li>
+      </ul>
+    </div>
+    <div class="cartao">
+      <h2 class="h2-menor">Quer a leitura completa?</h2>
+      <p>Com 3 perguntas, mapa e trânsitos de 6 meses, vídeo e PDF. Entre na lista de espera e ganhe o cupom de fundador.</p>
+      <p><a class="btn sec" href="/leitura/#lista">Entrar na lista de espera</a></p>
+    </div>
+  </div>
+
+  <div class="cartao guardar">
+    <h2 class="h2-menor">Guarde este link</h2>
+    <p class="pequeno suave">É o seu acesso à prévia por 7 dias. Quem tem o link vê o seu vídeo: não publique.</p>
+    <div class="linha-copiar"><input id="a-link-guardar" type="text" readonly aria-label="Link da sua prévia"><button class="btn sec" type="button" id="a-link-copiar">Copiar</button></div>
+    <p id="a-link-ok" class="pequeno suave" role="status"></p>
+    <div id="bloco-codigo" class="pequeno suave" hidden>Código da prévia: <span class="marc" id="p-codigo"></span></div>
+    <span id="p-nome" hidden></span>
+  </div>
+</div></section>
+
+<!-- 3. Crise -->
+<section id="t-crise" hidden><div class="wrap estreito">
+  <div class="aviso crise crise-tela" role="alert">
+    <h1 class="h1-menor">Antes de qualquer carta, queremos cuidar de você</h1>
+    <p class="lead">O que você escreveu nos preocupa. <strong>Você não está sozinho(a)</strong>, e conversar ajuda. Ligue agora, de graça:</p>
+    <p class="crise-grande"><a class="btn crise-btn" href="tel:188">Ligar para o CVV: 188</a></p>
+    <ul id="crise-tels" class="lista crise-lista"></ul>
+    <p>O <strong>CVV (188)</strong> atende por telefone, chat e e-mail, 24 horas, todos os dias, em <a href="https://www.cvv.org.br" rel="noopener">cvv.org.br</a>. Se há risco imediato, ligue <strong>190</strong> ou <strong>192</strong>.</p>
+    <p class="pequeno">Não guardamos o que você escreveu e a sua prévia não foi usada: quando estiver melhor, pode voltar e fazer outra pergunta.</p>
+    <button class="btn sec" type="button" id="crise-voltar">Voltar ao formulário</button>
+  </div>
+</div></section>
+
+<!-- 4. Avisos (já fez, dia lotado, pausa, expirada) -->
+<section id="t-aviso" hidden><div class="wrap estreito">
+  <div class="cartao"><h2 id="aviso-titulo"></h2>
+    <p id="aviso-texto"></p>
+    <div id="aviso-extra" class="acoes" hidden>
+      <a class="btn" href="/leitura/#lista">Entrar na lista de espera</a>
+      <button class="btn sec" type="button" id="aviso-voltar">Voltar ao formulário</button>
+    </div>
+  </div>
+</div></section>
+
+</main>
+<footer class="rodape-site"><div class="wrap">
+  <div>
+    <p><strong>O Céu Avisa</strong> · astrologia e tarô sobre o mundo</p>
+    <p><span class="selo">Conteúdo feito com IA</span> Tales e Lira são personagens de computador; textos e vozes são gerados por IA. Astrologia e tarô são para reflexão e entretenimento.</p>
+    <p>Contato: <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a></p>
+  </div>
+  <nav aria-label="Rodapé">
+    <a href="/perguntas/">Perguntas</a>
+    <a href="/amostra/privacidade/">Privacidade da prévia</a>
+    <a href="/amostra/termos/">Termos da prévia</a>
+    <a href="/privacidade.html">Privacidade do site</a>
+    <a href="/termos.html">Termos do site</a>
+    <a href="https://www.instagram.com/oceuavisa">Instagram</a>
+  </nav>
+</div></footer>
+<script src="/ativos/config.js?v=20261201a"></script>
+<script src="/ativos/amostra.js?v=20261201a"></script>
+<script>
+  /* validade do cupom (config.js CUPOM_DIAS) */
+  Array.prototype.forEach.call(document.querySelectorAll(".cupom-dias"), function (e) { if (window.OCA_CONFIG && window.OCA_CONFIG.CUPOM_DIAS) e.textContent = window.OCA_CONFIG.CUPOM_DIAS; });
+</script>
+</body>
+</html>

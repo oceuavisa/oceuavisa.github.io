@@ -1,0 +1,563 @@
+/* Prévia grátis "Uma pergunta para 2027" (E5): a página /amostra/.
+   Contrato da API: ferramentas/leitura/aws/AMOSTRA-CONTRATO.md (Lambda `oceuavisa-amostra`).
+     POST {AMOSTRA_URL}/amostra         cria a prévia (200 / 409 / 422 crise / 429 / 503 …)
+     POST {AMOSTRA_URL}/amostra/estado  {token}, consultado a cada 3 s
+     POST {AMOSTRA_URL}/amostra/cupom   {token, codigo, instagram}  (cupom D14 dos Stories)
+   O token vai só no fragmento da página (#t=…), nunca em query string, e fica no localStorage deste aparelho
+   (a única coisa que a página guarda; sem cookie). A parte lógica (sem DOM) é exportada para o teste em Node:
+   node ferramentas/site/tests/amostra_pagina.cjs */
+(function (raiz) {
+  "use strict";
+
+  /* ---------- lógica pura (testada em Node) ---------- */
+  var PASSOS = [
+    ["recebido", "Recebendo os seus dados"],
+    ["ligando_servidor", "Ligando o servidor das estrelas"],
+    ["na_fila", "Sorteando as suas 3 cartas"],
+    ["mapa", "Calculando o seu mapa"],
+    ["transitos", "Lendo os trânsitos dos próximos 6 meses"],
+    ["roteiro", "Escrevendo o seu roteiro"],
+    ["conferindo", "Conferindo o texto"],
+    ["voz", "Gravando a voz"],
+    ["video", "Montando o vídeo"],
+    ["pronto", "Pronto para assistir"]
+  ];
+  var DICAS = {
+    recebido: "Já guardamos o seu pedido.",
+    ligando_servidor: "O estúdio dorme para não gastar à toa. Acordar leva até uns 7 minutos, só na primeira prévia do dia.",
+    na_fila: "As cartas são sorteadas por um programa, nunca pela IA. Você pode conferir o sorteio depois.",
+    mapa: "O céu do momento em que você nasceu, calculado com efemérides.",
+    transitos: "O que os planetas vão fazer com o seu mapa até o meio de 2027.",
+    roteiro: "A Lira e o Tales escrevem a resposta para a sua pergunta, chamando você pelo nome.",
+    conferindo: "Uma última leitura do texto, para não escapar nada que não deva.",
+    voz: "As vozes são geradas por IA, falando o seu nome.",
+    video: "A cada parte pronta, o vídeo já começa a tocar aqui embaixo.",
+    pronto: "Boa leitura."
+  };
+  var EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
+  var NOME = /^[\p{L}][\p{L}' .\-]{0,39}$/u;
+  var INSTAGRAM = /^[A-Za-z0-9._]{1,30}$/;
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  function idadeEm(data, hoje) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data || "");
+    if (!m) return null;
+    var a = +m[1], me = +m[2], d = +m[3];
+    var dt = new Date(Date.UTC(a, me - 1, d));
+    if (dt.getUTCFullYear() !== a || dt.getUTCMonth() !== me - 1 || dt.getUTCDate() !== d) return null;
+    var idade = hoje.getFullYear() - a;
+    if (hoje.getMonth() + 1 < me || (hoje.getMonth() + 1 === me && hoje.getDate() < d)) idade--;
+    return idade;
+  }
+
+  /* Devolve {campo: mensagem}. Vazio = pode enviar. As regras de verdade são as da Lambda; aqui é só pressa. */
+  function validar(v, hoje) {
+    var e = {};
+    hoje = hoje || new Date();
+    var nome = (v.nome || "").trim();
+    if (!nome) e.nome = "Diga o seu primeiro nome. É assim que a Lira vai chamar você.";
+    else if (!NOME.test(nome)) e.nome = "Use só letras (até 40), sem números nem símbolos.";
+    if (!EMAIL.test((v.email || "").trim())) e.email = "Escreva um e-mail válido, como nome@exemplo.com.";
+    var idade = idadeEm(v.data, hoje);
+    if (idade === null) e.data = "Escolha o dia em que você nasceu.";
+    else if (idade < 0 || idade > 120) e.data = "Confira o ano de nascimento.";
+    else if (idade < 18) e.data = "A prévia é só para maiores de 18 anos.";
+    if (!v.sem_hora && !/^\d{2}:\d{2}$/.test(v.hora || "")) e.hora = "Informe a hora ou marque \"Não sei a hora\".";
+    var cidade = (v.cidade || "").trim();
+    if (cidade.length < 2 || cidade.length > 80) e.cidade = "Escreva a cidade onde você nasceu, por exemplo Gravataí, RS.";
+    var p = (v.pergunta || "").trim();
+    if (p.length < 6) e.pergunta = "Escreva a sua pergunta (pelo menos uma frase curta).";
+    else if (p.length > 200) e.pergunta = "A pergunta pode ter até 200 caracteres.";
+    if (!v.maior_18) e.maior_18 = "Marque que você tem 18 anos ou mais.";
+    if (!v.ia_entretenimento) e.ia_entretenimento = "Marque que você entendeu que é conteúdo de IA, para reflexão e entretenimento.";
+    if (!v.consentimento_previa) e.consentimento_previa = "Precisamos do seu aceite aos termos e ao uso dos dados para fazer a prévia.";
+    return e;
+  }
+
+  function normalizarInstagram(s) {
+    var t = String(s || "").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "").replace(/^@+/, "");
+    return INSTAGRAM.test(t) ? "@" + t.toLowerCase() : null;
+  }
+
+  function tokenDoHash(h) {
+    var m = /(?:^#|&)t=([A-Za-z0-9_\-.]{8,300})(?:&|$)/.exec(h || "");
+    return m ? m[1] : null;
+  }
+
+  function aparelhoNovo(bytes) {
+    var al = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-", s = "";
+    for (var i = 0; i < 32; i++) s += al.charAt(bytes[i % bytes.length] % al.length);
+    return s;
+  }
+
+  function passoDe(e) {
+    if (!e) return 1;
+    if (e.etapa === "erro") return 0;
+    if (typeof e.passo === "number" && e.passo >= 1) return Math.min(10, e.passo);
+    for (var i = 0; i < PASSOS.length; i++) if (PASSOS[i][0] === e.etapa) return i + 1;
+    return 1;
+  }
+
+  function tempoTexto(s) {
+    if (typeof s !== "number" || !isFinite(s) || s <= 0) return "";
+    if (s < 45) return "menos de 1 minuto";
+    var m = Math.round(s / 60);
+    return m <= 1 ? "cerca de 1 minuto" : "cerca de " + m + " minutos";
+  }
+
+  /* Rótulo de cada passo na tela de espera (a fila e a parte do vídeo mudam o texto). */
+  function rotulo(i, e) {
+    var base = PASSOS[i - 1][1];
+    if (i === 3 && e && e.etapa === "na_fila" && e.fila && e.fila.posicao > 1)
+      return "Esperando a sua vez: você é a " + e.fila.posicao + "ª da fila" + (e.fila.total ? " (de " + e.fila.total + ")" : "");
+    if (i === 9 && e && e.etapa === "video" && e.partes && e.partes.length) {
+      var t = e.partes[0].total || e.partes.length;
+      return "Montando o vídeo, parte " + Math.min(e.partes.length + 1, t) + " de " + t;
+    }
+    return base;
+  }
+
+  /* Qual situação a página mostra, dado o status e o corpo de uma resposta de POST /amostra. */
+  function classificarErro(status, j) {
+    j = j || {};
+    if (status === 0) return { tipo: "rede" };
+    if (j.erro === "crise" || j.crise) return { tipo: "crise", telefones: j.telefones && j.telefones.length ? j.telefones : ["188", "190", "192"] };
+    if (status === 409 && j.erro === "ja_fez") return { tipo: "ja_fez" };
+    if (status === 503 && (j.erro === "dia" || j.erro === "pausado")) return { tipo: "fechado", volta_em: j.volta_em || "" };
+    if (status === 429) return { tipo: "limite" };
+    if (status === 403) return { tipo: "robo" };
+    if (status === 422) return { tipo: "campo", campo: j.campo || "" };
+    return { tipo: "outro" };
+  }
+
+  /* campo da API → id do campo no formulário */
+  var CAMPO_ID = { nome: "a-nome", pronuncia: "a-pron", email: "a-email", nascimento: "a-data", data: "a-data", hora: "a-hora",
+    cidade: "a-cidade", pergunta: "a-pergunta", menor: "a-data" };
+
+  var API = { PASSOS: PASSOS, DICAS: DICAS, validar: validar, normalizarInstagram: normalizarInstagram, tokenDoHash: tokenDoHash,
+    aparelhoNovo: aparelhoNovo, passoDe: passoDe, tempoTexto: tempoTexto, rotulo: rotulo, classificarErro: classificarErro,
+    idadeEm: idadeEm, CAMPO_ID: CAMPO_ID };
+  if (typeof module !== "undefined" && module.exports) module.exports = API;
+  if (typeof document === "undefined") return;
+
+  /* ---------- a página ---------- */
+  var CFG = raiz.OCA_CONFIG || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var query = new URLSearchParams(location.search);
+  var BASE = (CFG.AMOSTRA_URL || "").replace(/\/+$/, "");
+  if (local && query.get("api")) BASE = query.get("api").replace(/\/+$/, "");   /* teste local: ?api=http://127.0.0.1:5763 */
+  var ABRE = CFG.AMOSTRA_ABRE_EM ? new Date(CFG.AMOSTRA_ABRE_EM) : null;
+  var ANTES_DA_ABERTURA = !(local && query.get("api")) && ABRE && Date.now() < ABRE.getTime();
+  var CHAVE_TOKEN = "oca_amostra_token", CHAVE_APARELHO = "oca_amostra_aparelho";
+
+  function guardar(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* sem armazenamento: segue sem */ } }
+  function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  var telas = ["t-fechada", "t-form", "t-prog", "t-crise", "t-aviso"];
+  function mostrar(id) {
+    telas.forEach(function (t) { $(t).hidden = t !== id; });
+    $("hero-amostra").hidden = id === "t-prog" || id === "t-crise" || id === "t-aviso";
+    var alvo = $(id);
+    alvo.setAttribute("tabindex", "-1");
+    alvo.focus({ preventScroll: true });
+    raiz.scrollTo({ top: Math.max(0, alvo.getBoundingClientRect().top + raiz.pageYOffset - 70), behavior: "smooth" });
+  }
+
+  function post(rota, corpo) {
+    return fetch(BASE + rota, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo),
+      credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, json: j }; }); })
+      .catch(function () { return { status: 0, json: {} }; });
+  }
+
+  function aviso(titulo, texto, extra) {
+    $("aviso-titulo").textContent = titulo;
+    $("aviso-texto").textContent = texto;
+    $("aviso-extra").hidden = !extra;
+    mostrar("t-aviso");
+  }
+
+  /* ---------- abertura / sem serviço ---------- */
+  var DIA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  function quando(d) {
+    var t = new Date(d.getTime() - 3 * 3600 * 1000);   /* horário de Brasília */
+    return t.getUTCDate() + " de " + ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"][t.getUTCMonth()] +
+      ", " + DIA[t.getUTCDay()] + ", às " + t.getUTCHours() + "h" + (t.getUTCMinutes() ? pad(t.getUTCMinutes()) : "");
+  }
+
+  /* ---------- formulário ---------- */
+  var enviando = false;
+  function erroCampo(id, msg) {
+    var el = $("e-" + id); if (el) { el.textContent = msg || ""; el.classList.toggle("on", !!msg); }
+    var c = $(id); if (c) c.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+  var IDS = { nome: "a-nome", email: "a-email", data: "a-data", hora: "a-hora", cidade: "a-cidade", pergunta: "a-pergunta",
+    maior_18: "a-18", ia_entretenimento: "a-ia", consentimento_previa: "a-consent" };
+
+  function valores() {
+    return { nome: $("a-nome").value, pronuncia: $("a-pron").value.trim(), email: $("a-email").value, data: $("a-data").value,
+      hora: $("a-hora").value, sem_hora: $("a-semhora").checked, cidade: $("a-cidade").value, pergunta: $("a-pergunta").value,
+      maior_18: $("a-18").checked, ia_entretenimento: $("a-ia").checked, consentimento_previa: $("a-consent").checked,
+      novidades_email: $("a-novidades").checked };
+  }
+
+  function utm() {
+    var o = {}, ok = /^[A-Za-z0-9._\-]{1,80}$/;
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content"].forEach(function (k) { var v = (query.get(k) || "").trim(); if (ok.test(v)) o[k] = v; });
+    return o;
+  }
+
+  function aparelho() {
+    var a = ler(CHAVE_APARELHO);
+    if (!a || !/^[A-Za-z0-9_\-]{16,64}$/.test(a)) {
+      var b = new Uint8Array(32); (raiz.crypto || {}).getRandomValues ? raiz.crypto.getRandomValues(b) : b.forEach(function (_, i) { b[i] = Math.floor(Math.random() * 256); });
+      a = aparelhoNovo(b); guardar(CHAVE_APARELHO, a);
+    }
+    return a;
+  }
+
+  var turnstileToken = "";
+  function iniciarTurnstile() {
+    if (!CFG.TURNSTILE_SITEKEY) return;
+    var s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+    s.onload = function () {
+      raiz.turnstile.render("#turnstile", { sitekey: CFG.TURNSTILE_SITEKEY, callback: function (t) { turnstileToken = t; } });
+    };
+    document.head.appendChild(s);
+  }
+
+  function enviarForm(ev) {
+    ev.preventDefault();
+    if (enviando) return;
+    var v = valores(), erros = validar(v);
+    Object.keys(IDS).forEach(function (k) { erroCampo(IDS[k], erros[k] || ""); });
+    $("f-erro").hidden = true;
+    var primeiro = Object.keys(IDS).filter(function (k) { return erros[k]; })[0];
+    if (primeiro) { $(IDS[primeiro]).focus(); return; }
+    enviando = true;
+    var btn = $("a-enviar"); btn.disabled = true; btn.textContent = "Enviando…";
+    var corpo = { versao: "amostra-v1", nome: v.nome.trim(), pronuncia: v.pronuncia, email: v.email.trim(),
+      nascimento: { data: v.data, hora: v.sem_hora ? "" : v.hora, cidade: v.cidade.trim() }, sem_hora: v.sem_hora,
+      pergunta: v.pergunta.trim(),
+      aceites: { maior_18: true, ia_entretenimento: true, consentimento_previa: true, novidades_email: v.novidades_email },
+      aparelho: aparelho(), turnstile: turnstileToken, utm: utm(), site: $("a-site").value };
+    post("/amostra", corpo).then(function (r) {
+      enviando = false; btn.disabled = false; btn.textContent = "Ver a minha prévia";
+      if (r.status === 200 && r.json.ok) {
+        guardar(CHAVE_TOKEN, r.json.token);
+        history.replaceState(null, "", "/amostra/#t=" + r.json.token);
+        abrirProgresso(r.json.token, r.json);
+        return;
+      }
+      var c = classificarErro(r.status, r.json), msg = r.json.mensagem;
+      if (c.tipo === "crise") { $("a-pergunta").value = ""; crise(c.telefones); }
+      else if (c.tipo === "ja_fez") {
+        var t = ler(CHAVE_TOKEN);
+        if (t) { history.replaceState(null, "", "/amostra/#t=" + t); abrirProgresso(t, null); }
+        else aviso("Você já fez a sua prévia", msg || "A prévia é uma por pessoa, e esta já foi usada com o seu mapa, e-mail ou aparelho. Se você a fez neste aparelho, abra o link que guardou.", true);
+      }
+      else if (c.tipo === "fechado") aviso(r.json.erro === "dia" ? "As prévias de hoje acabaram" : "Prévias em pausa", (msg || "Voltamos em breve.") + (c.volta_em ? " Volte " + c.volta_em + "." : ""), true);
+      else if (c.tipo === "campo" && IDS[c.campo] === undefined && CAMPO_ID[c.campo]) {
+        var id = CAMPO_ID[c.campo]; erroCampo(id, msg || "Confira este campo."); $(id).focus();
+      }
+      else {
+        var e = $("f-erro");
+        e.textContent = msg || (c.tipo === "rede" ? "Não consegui falar com o servidor. Confira a sua internet e tente de novo." : "Algo deu errado. Tente de novo em alguns minutos.");
+        e.hidden = false; e.focus && e.setAttribute("tabindex", "-1"); e.focus();
+        if (c.tipo === "campo" && c.campo && CAMPO_ID[c.campo]) $(CAMPO_ID[c.campo]).setAttribute("aria-invalid", "true");
+      }
+    });
+  }
+
+  function crise(tels) {
+    var ul = $("crise-tels"); ul.textContent = "";
+    var rot = { "188": "CVV (conversa gratuita, 24 horas)", "190": "Polícia Militar (risco imediato)", "192": "SAMU (emergência de saúde)" };
+    tels.forEach(function (n) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = "tel:" + n; a.textContent = n; a.className = "crise-num";
+      li.appendChild(a); li.appendChild(document.createTextNode(" " + (rot[n] || ""))); ul.appendChild(li);
+    });
+    mostrar("t-crise");
+  }
+
+  /* ---------- progresso ---------- */
+  var token = null, timer = null, falhas = 0, ultimo = null, expirou = false;
+  var partes = [], parteAtual = 0, finalUrl = "", trocouFonte = false;
+
+  function montarPassos() {
+    var ol = $("passos"); ol.textContent = "";
+    PASSOS.forEach(function (p, i) {
+      var li = document.createElement("li"); li.id = "p" + (i + 1);
+      li.innerHTML = '<span class="p-marca" aria-hidden="true"></span><span class="p-txt"></span>';
+      ol.appendChild(li);
+    });
+  }
+
+  function abrirProgresso(t, criada) {
+    token = t; falhas = 0; expirou = false; partes = []; parteAtual = 0; finalUrl = ""; ultimo = null;
+    $("a-link-guardar").value = location.origin + "/amostra/#t=" + t;
+    mostrar("t-prog");
+    if (criada) renderCartas(criada.cartas || [], criada.sorteio_url);
+    consultar();
+  }
+
+  function proxima(ms) { clearTimeout(timer); timer = setTimeout(consultar, ms); }
+
+  function consultar() {
+    clearTimeout(timer);
+    post("/amostra/estado", { token: token }).then(function (r) {
+      if (r.status === 410 || (r.json && r.json.erro === "expirada")) {
+        guardar(CHAVE_TOKEN, null); history.replaceState(null, "", "/amostra/");
+        aviso("Esta prévia expirou", r.json.mensagem || "As prévias ficam disponíveis por 7 dias. Os dados e o vídeo já foram apagados.", true); return;
+      }
+      if (r.status === 404 || r.status === 400) {
+        guardar(CHAVE_TOKEN, null); history.replaceState(null, "", "/amostra/");
+        aviso("Não achei essa prévia", "O link está incompleto ou a prévia não existe mais. Você pode fazer a sua pelo formulário.", true); return;
+      }
+      if (r.status !== 200 || !r.json.ok) {
+        falhas++;
+        $("p-rede").hidden = falhas < 2;
+        proxima(Math.min(30000, 3000 * (falhas + 1))); return;
+      }
+      falhas = 0; $("p-rede").hidden = true;
+      renderEstado(r.json);
+      var e = r.json;
+      if (e.etapa === "erro") return;
+      if (e.etapa === "pronto") { if (e.cupom && e.cupom.estado === "recebido") proxima(60000); return; }
+      proxima(document.hidden ? 10000 : (e.servidor === "sem_servico" ? 15000 : 3000));
+    });
+  }
+
+  function renderEstado(e) {
+    ultimo = e;
+    var passo = passoDe(e), erro = e.etapa === "erro";
+    $("p-nome").textContent = e.nome || "";
+    $("p-pergunta").textContent = e.pergunta || "";
+    $("p-codigo").textContent = e.codigo || "";
+    $("bloco-codigo").hidden = !e.codigo;
+    var pronto = e.etapa === "pronto";
+    $("p-titulo").textContent = erro ? "Não deu certo desta vez" : pronto ? (e.nome ? e.nome + ", a sua prévia está pronta" : "A sua prévia está pronta") : (e.nome ? e.nome + ", estamos preparando a sua prévia" : "Estamos preparando a sua prévia");
+    $("quadro-passos").hidden = pronto;
+    PASSOS.forEach(function (p, i) {
+      var n = i + 1, li = $("p" + n);
+      var estado = erro ? (n < Math.max(1, ultimoPasso) ? "feito" : "pendente") : n < passo ? "feito" : n === passo ? (pronto ? "feito" : "atual") : "pendente";
+      li.className = estado;
+      li.setAttribute("aria-current", estado === "atual" ? "step" : "false");
+      li.querySelector(".p-txt").textContent = rotulo(n, e);
+    });
+    if (!erro) ultimoPasso = passo;
+    var dica = DICAS[e.etapa] || "";
+    var tempo = tempoTexto(e.tempo_estimado_s);
+    $("p-dica").textContent = dica;
+    $("p-tempo").textContent = !pronto && !erro && tempo ? "Falta " + tempo + "." : "";
+    $("p-frio").hidden = !(e.etapa === "ligando_servidor" || e.servidor === "ligando" || e.servidor === "desligado") || pronto || erro;
+    $("p-semservico").hidden = e.servidor !== "sem_servico" || pronto || erro;
+    $("roda").classList.toggle("parada", pronto || erro);
+    $("p-erro").hidden = !erro;
+    if (erro) {
+      var er = e.erro || {};
+      $("p-erro-texto").textContent = er.mensagem || "Algo falhou no nosso estúdio.";
+      $("p-erro-nova").hidden = !er.pode_tentar_de_novo;
+      guardar(CHAVE_TOKEN, er.pode_tentar_de_novo ? null : ler(CHAVE_TOKEN));
+    }
+    renderCartas(e.cartas || [], e.sorteio_url);
+    renderTexto(e.texto || []);
+    renderVideo(e);
+    $("t-pronto").hidden = !pronto;
+    if (pronto) renderCupom(e);
+  }
+  var ultimoPasso = 1;
+
+  /* ---------- cartas ---------- */
+  var cartasKey = "";
+  function renderCartas(cartas, sorteioUrl) {
+    var k = JSON.stringify(cartas);
+    $("bloco-cartas").hidden = !cartas.length;
+    if (!cartas.length || k === cartasKey) return;
+    cartasKey = k;
+    var box = $("cartas"); box.textContent = "";
+    cartas.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "carta"; b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "Virar a carta: " + (c.posicao_rotulo || ""));
+      var inv = c.orientacao === "invertida";
+      b.innerHTML = '<span class="carta-int"><span class="carta-costas"><span class="carta-rot"></span><span class="carta-estrela" aria-hidden="true">✦</span><span class="carta-dica">Toque para virar</span></span>' +
+        '<span class="carta-frente"><span class="carta-pos"></span><strong class="carta-nome"></strong><span class="carta-ori"></span></span></span>';
+      b.querySelector(".carta-rot").textContent = c.posicao_rotulo || "";
+      b.querySelector(".carta-pos").textContent = c.posicao_rotulo || "";
+      b.querySelector(".carta-nome").textContent = c.nome || "";
+      b.querySelector(".carta-ori").textContent = inv ? "invertida" : "direita";
+      b.addEventListener("click", function () {
+        var v = b.classList.toggle("virada");
+        b.setAttribute("aria-pressed", v ? "true" : "false");
+        b.setAttribute("aria-label", v ? c.posicao_rotulo + ": " + c.nome + ", " + (inv ? "invertida" : "direita") : "Virar a carta: " + c.posicao_rotulo);
+      });
+      box.appendChild(b);
+    });
+    var a = $("link-sorteio");
+    if (sorteioUrl && /^\/sorteio\/\?seed=[0-9a-f]{8,64}$/.test(sorteioUrl)) { a.href = sorteioUrl; a.hidden = false; } else a.hidden = true;
+  }
+
+  /* ---------- texto ---------- */
+  var textoKey = "";
+  function renderTexto(falas) {
+    $("bloco-texto").hidden = !falas.length;
+    var k = JSON.stringify(falas);
+    if (!falas.length || k === textoKey) return;
+    textoKey = k;
+    var box = $("texto-falas"); box.textContent = "";
+    falas.forEach(function (f) {
+      var p = document.createElement("p"), q = document.createElement("strong");
+      q.textContent = (f.quem === "tales" ? "Tales" : f.quem === "lira" ? "Lira" : f.quem || "") + ": ";
+      p.appendChild(q); p.appendChild(document.createTextNode(f.texto || "")); box.appendChild(p);
+    });
+  }
+
+  /* ---------- vídeo ---------- */
+  function renderVideo(e) {
+    var v = $("video");
+    var lista = e.final && e.final.url ? [{ url: e.final.url, duracao_s: e.final.duracao_s, final: true }]
+      : (e.partes || []).slice().sort(function (a, b) { return a.n - b.n; });
+    $("bloco-video").hidden = !lista.length;
+    if (!lista.length) return;
+    var tinhaFinal = !!finalUrl;
+    partes = lista; finalUrl = e.final && e.final.url ? e.final.url : "";
+    var estaTocando = v.currentSrc && !v.paused && !v.ended;
+    if (!v.getAttribute("data-fonte")) { v.src = lista[0].url; v.setAttribute("data-fonte", "1"); parteAtual = 0; }
+    else if (!estaTocando && !tinhaFinal && finalUrl && v.currentTime < 1) { v.src = finalUrl; parteAtual = 0; }   /* final pronto e ninguém assistindo ainda */
+    var tot = lista.length, txt = finalUrl ? "Vídeo completo" : "Parte " + (parteAtual + 1) + " de " + (lista[0].total || tot) + (tot < (lista[0].total || tot) ? " (as outras estão a caminho)" : "");
+    $("video-legenda").textContent = txt;
+    $("v-baixar").hidden = !finalUrl;
+  }
+
+  function aoTerminar() {
+    if (finalUrl || parteAtual + 1 >= partes.length) return;
+    var v = $("video"); parteAtual++; v.src = partes[parteAtual].url; v.play().catch(function () {});
+    $("video-legenda").textContent = "Parte " + (parteAtual + 1) + " de " + (partes[0].total || partes.length);
+  }
+
+  /* Os links assinados valem 15 min: se der erro ao tocar, pede o estado de novo e retoma de onde estava. */
+  function aoFalhar() {
+    var v = $("video"), t = v.currentTime || 0, tocava = !v.paused;
+    if (!token) return;
+    post("/amostra/estado", { token: token }).then(function (r) {
+      if (r.status !== 200 || !r.json.ok) return;
+      ultimo = r.json;
+      var e = r.json, lista = e.final && e.final.url ? [e.final] : (e.partes || []).slice().sort(function (a, b) { return a.n - b.n; });
+      var item = e.final && e.final.url ? lista[0] : lista[Math.min(parteAtual, lista.length - 1)];
+      if (!item) return;
+      partes = lista; finalUrl = e.final && e.final.url ? e.final.url : "";
+      v.src = item.url; v.currentTime = t; if (tocava) v.play().catch(function () {});
+    });
+  }
+
+  function renovarEAbrir(url, aoAbrir) {
+    /* links expiram: antes de baixar, pega um novo */
+    return post("/amostra/estado", { token: token }).then(function (r) {
+      var e = r.status === 200 && r.json.ok ? r.json : ultimo;
+      var u = aoAbrir(e) || url; return u;
+    });
+  }
+
+  function baixar(chave, nomeArq) {
+    renovarEAbrir("", function (e) { return e && e[chave] && e[chave].url; }).then(function (u) {
+      if (!u) return;
+      var a = document.createElement("a"); a.href = u; a.download = nomeArq; a.rel = "noopener"; a.target = "_blank";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  function compartilhar() {
+    var url = location.origin + "/amostra/";
+    var nome = ultimo && ultimo.nome ? ultimo.nome : "";
+    var texto = "Fiz a minha prévia de graça no O Céu Avisa: uma pergunta para 2027, respondida em vídeo pela Lira e pelo Tales.";
+    if (navigator.share) { navigator.share({ title: "Uma pergunta para 2027", text: texto, url: url }).catch(function () {}); return; }
+    var s = $("v-copiado");
+    (navigator.clipboard ? navigator.clipboard.writeText(texto + " " + url) : Promise.reject()).then(function () { s.textContent = "Link copiado. Cole onde quiser compartilhar."; }, function () { s.textContent = "Copie o endereço: " + url; });
+    s.hidden = false; void nome;
+  }
+
+  /* ---------- corte para Stories e cupom ---------- */
+  function renderCupom(e) {
+    var temStories = !!(e.stories && e.stories.url);
+    $("bloco-stories").hidden = !temStories;
+    $("s-codigo").textContent = e.codigo || "";
+    var c = e.cupom, form = $("form-cupom"), st = $("cupom-estado");
+    form.hidden = !!c; st.hidden = !c;
+    if (c) {
+      var t = "";
+      if (c.estado === "recebido") t = "Recebemos o seu pedido com " + (c.instagram || "o seu @") + ". Conferimos à mão, duas vezes por dia (9h e 21h). Volte a esta página (guarde o link): o resultado aparece aqui. Não mandamos direct.";
+      else if (c.estado === "confirmado") t = "Confirmado! " + (c.cupom ? "O seu cupom de leitura completa grátis é " : "A sua leitura completa está garantida.");
+      else if (c.estado === "negado") t = "Não conseguimos confirmar o seu Story" + (c.motivo ? ": " + c.motivo : ".") + " Se foi engano, escreva para oceuavisa@gmail.com com o seu código.";
+      $("cupom-texto").textContent = t;
+      var cod = $("cupom-cod"); cod.hidden = !(c.estado === "confirmado" && c.cupom); cod.textContent = c.cupom || "";
+      $("cupom-regra").textContent = c.regra || "";
+      $("cupom-regra").hidden = !c.regra;
+    }
+  }
+
+  function enviarCupom(ev) {
+    ev.preventDefault();
+    var ig = normalizarInstagram($("c-ig").value), er = $("e-c-ig");
+    if (!ig) { er.textContent = "Escreva o seu @ do Instagram, só o nome de usuário (ex.: @maria.silva)."; er.classList.add("on"); $("c-ig").setAttribute("aria-invalid", "true"); $("c-ig").focus(); return; }
+    er.classList.remove("on"); $("c-ig").setAttribute("aria-invalid", "false"); $("c-erro").hidden = true;
+    var b = $("c-enviar"); b.disabled = true; b.textContent = "Enviando…";
+    post("/amostra/cupom", { token: token, codigo: (ultimo && ultimo.codigo) || "", instagram: ig }).then(function (r) {
+      b.disabled = false; b.textContent = "Pedir a minha leitura grátis";
+      if (r.status === 200 && r.json.ok) { renderCupom(Object.assign({}, ultimo, { cupom: r.json.cupom })); ultimo.cupom = r.json.cupom; proxima(60000); return; }
+      var m = r.json.mensagem || (r.status === 0 ? "Não consegui falar com o servidor. Tente de novo." : "Não deu para registrar. Tente de novo.");
+      $("c-erro").textContent = m; $("c-erro").hidden = false;
+    });
+  }
+
+  async function compartilharStories() {
+    var u = await renovarEAbrir("", function (e) { return e && e.stories && e.stories.url; });
+    if (!u) return;
+    try {
+      var resp = await fetch(u), blob = await resp.blob();
+      var f = new File([blob], "previa-stories.mp4", { type: "video/mp4" });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: "@oceuavisa" }); return; }
+    } catch (e) { /* cai no download */ }
+    baixar("stories", "previa-stories.mp4");
+  }
+
+  /* ---------- início ---------- */
+  function iniciar() {
+    montarPassos();
+    var f = $("form-amostra");
+    f.addEventListener("submit", enviarForm);
+    $("a-pergunta").addEventListener("input", function () { $("a-cont").textContent = this.value.length + "/200"; });
+    $("a-semhora").addEventListener("change", function () { $("a-hora").disabled = this.checked; if (this.checked) { $("a-hora").value = ""; erroCampo("a-hora", ""); } });
+    $("a-data").max = new Date().toISOString().slice(0, 10);
+    $("video").addEventListener("ended", aoTerminar);
+    $("video").addEventListener("error", aoFalhar);
+    $("v-baixar").addEventListener("click", function () { baixar("final", "previa-o-ceu-avisa.mp4"); });
+    $("v-compartilhar").addEventListener("click", compartilhar);
+    $("s-baixar").addEventListener("click", function () { baixar("stories", "previa-stories.mp4"); });
+    $("s-compartilhar").addEventListener("click", compartilharStories);
+    $("form-cupom").addEventListener("submit", enviarCupom);
+    $("a-link-copiar").addEventListener("click", function () {
+      var i = $("a-link-guardar"); i.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(function () { $("a-link-ok").textContent = "Link copiado."; }, function () { document.execCommand && document.execCommand("copy"); $("a-link-ok").textContent = "Selecionado: copie o link."; });
+    });
+    $("p-erro-nova").addEventListener("click", function () { clearTimeout(timer); history.replaceState(null, "", "/amostra/"); mostrar("t-form"); });
+    $("aviso-voltar").addEventListener("click", function () { history.replaceState(null, "", "/amostra/"); mostrar("t-form"); });
+    $("crise-voltar").addEventListener("click", function () { mostrar("t-form"); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && token && ultimo && ultimo.etapa !== "pronto" && ultimo.etapa !== "erro") proxima(300); });
+
+    if (!BASE || ANTES_DA_ABERTURA) {
+      if (ANTES_DA_ABERTURA) { $("fechada-texto").textContent = "A prévia grátis abre em " + quando(ABRE) + ". Volte então: é uma pergunta sua sobre 2027, respondida em vídeo."; }
+      else { $("fechada-texto").textContent = "A prévia grátis ainda não está no ar. Enquanto isso, entre na lista de espera e ganhe o cupom de fundador."; }
+      mostrar("t-fechada"); raiz.scrollTo(0, 0);
+      return;
+    }
+    iniciarTurnstile();
+    var t = tokenDoHash(location.hash) || ler(CHAVE_TOKEN);
+    if (t) { abrirProgresso(t, null); return; }
+    $("t-form").hidden = false;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+})(typeof window !== "undefined" ? window : globalThis);

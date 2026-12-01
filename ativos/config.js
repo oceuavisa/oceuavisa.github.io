@@ -43,6 +43,14 @@ window.OCA_CONFIG = {
   PRECO_VENDA: "R$ 9,90",
   PRAZO_HORAS: 24,
 
+  /* PRÉVIA GRÁTIS /amostra/ ("Uma pergunta para 2027", E5).
+     AMOSTRA_URL = Function URL da Lambda `oceuavisa-amostra`. Vazia = a página mostra "ainda não abriu".
+     AMOSTRA_ABRE_EM = antes desta hora (Brasília) a página só diz quando abre.
+     TESTE 01/12: aberta hoje para o teste no ar. VOLTAR para "2026-12-09T09:00:00-03:00" depois do teste. */
+  AMOSTRA_URL: "https://kzy6nyvlgvbubne5jy7w5k3ar40kdnfn.lambda-url.us-east-1.on.aws",
+  AMOSTRA_ABRE_EM: "2026-12-01T00:00:00-03:00",
+  TURNSTILE_SITEKEY: "",
+
   /* Cupom de fundador (só o texto antigo de /leitura/ no modo "espera"). Decisão do Eduardo, 28/11/2026: sem cupom
      na venda ("não teve nenhum verdadeiro, tudo foi teste"); R$ 9,90 para todos e a Lambda ignora o código. */
   PRECO_LANCAMENTO: "R$ 29,90",
