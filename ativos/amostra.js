@@ -52,7 +52,30 @@
   }
 
   /* Devolve {campo: mensagem}. Vazio = pode enviar. As regras de verdade são as da Lambda; aqui é só pressa. */
-  function validar(v, hoje) {
+  function semAcento(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
+  /* `lista` = ["Pelotas, RS", ...] (ativos/cidades.json). Sem a lista carregada não bloqueia: a Lambda confere de novo. */
+  function checarCidade(texto, lista) {
+    if (!lista || !lista.length) return null;
+    var m = /^(.*?)[\s,\/\-]+([A-Za-z]{2})$/.exec(semAcento(texto)), nome = m ? m[1].replace(/[\s,\/\-]+$/, "") : semAcento(texto), uf = m ? m[2].toUpperCase() : "";
+    var ufs = [];
+    for (var i = 0; i < lista.length; i++) {
+      var k = lista[i].lastIndexOf(", ");
+      if (semAcento(lista[i].slice(0, k)) === nome) ufs.push(lista[i].slice(k + 2));
+    }
+    if (!ufs.length) return "Não achei essa cidade. Confira a grafia e escolha na lista que aparece enquanto você escreve.";
+    if (uf && ufs.indexOf(uf) < 0) return "Não achei essa cidade em " + uf + ". Ela existe em: " + ufs.join(", ") + ".";
+    if (!uf && ufs.length > 1) return "Há mais de uma cidade com esse nome (" + ufs.join(", ") + "). Escreva com o estado, assim: " + texto.trim() + ", " + ufs[0] + ".";
+    return null;
+  }
+  /* até `n` cidades cujo nome começa com o que a pessoa digitou (sem acento, sem caixa) */
+  function sugerirCidades(texto, lista, n) {
+    var q = semAcento(texto).replace(/[\s,\/\-]+[a-z]{2}$/, ""), out = [];
+    if (q.length < 2 || !lista) return out;
+    for (var i = 0; i < lista.length && out.length < (n || 8); i++) if (semAcento(lista[i]).indexOf(q) === 0) out.push(lista[i]);
+    return out;
+  }
+
+  function validar(v, hoje, cidades) {
     var e = {};
     hoje = hoje || new Date();
     var nome = (v.nome || "").trim();
@@ -66,6 +89,7 @@
     if (!v.sem_hora && !/^\d{2}:\d{2}$/.test(v.hora || "")) e.hora = "Informe a hora ou marque \"Não sei a hora\".";
     var cidade = (v.cidade || "").trim();
     if (cidade.length < 2 || cidade.length > 80) e.cidade = "Escreva a cidade onde você nasceu, por exemplo Gravataí, RS.";
+    else { var ec = checarCidade(cidade, cidades); if (ec) e.cidade = ec; }
     var p = (v.pergunta || "").trim();
     if (p.length < 6) e.pergunta = "Escreva a sua pergunta (pelo menos uma frase curta).";
     else if (p.length > 200) e.pergunta = "A pergunta pode ter até 200 caracteres.";
@@ -137,7 +161,7 @@
 
   var API = { PASSOS: PASSOS, DICAS: DICAS, validar: validar, normalizarInstagram: normalizarInstagram, tokenDoHash: tokenDoHash,
     aparelhoNovo: aparelhoNovo, passoDe: passoDe, tempoTexto: tempoTexto, rotulo: rotulo, classificarErro: classificarErro,
-    idadeEm: idadeEm, CAMPO_ID: CAMPO_ID };
+    idadeEm: idadeEm, CAMPO_ID: CAMPO_ID, checarCidade: checarCidade, sugerirCidades: sugerirCidades };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (typeof document === "undefined") return;
 
@@ -196,6 +220,25 @@
   var IDS = { nome: "a-nome", email: "a-email", data: "a-data", hora: "a-hora", cidade: "a-cidade", pergunta: "a-pergunta",
     maior_18: "a-18", ia_entretenimento: "a-ia", consentimento_previa: "a-consent" };
 
+  /* Autocompletar da cidade: a lista dos municípios do IBGE ("Pelotas, RS") só carrega quando a pessoa chega no campo. */
+  var cidades = null;
+  function iniciarCidades() {
+    var campo = $("a-cidade"), dl = $("a-cidades");
+    if (!campo || !dl) return;
+    var carregando = false;
+    function carregar() {
+      if (cidades || carregando) return;
+      carregando = true;
+      fetch("/ativos/cidades.json").then(function (r) { return r.json(); }).then(function (l) { cidades = l; sugerir(); }, function () { carregando = false; });
+    }
+    function sugerir() {
+      dl.textContent = "";
+      sugerirCidades(campo.value, cidades, 8).forEach(function (c) { var o = document.createElement("option"); o.value = c; dl.appendChild(o); });
+    }
+    campo.addEventListener("focus", carregar);
+    campo.addEventListener("input", function () { carregar(); sugerir(); });
+  }
+
   function valores() {
     return { nome: $("a-nome").value, pronuncia: $("a-pron").value.trim(), email: $("a-email").value, data: $("a-data").value,
       hora: $("a-hora").value, sem_hora: $("a-semhora").checked, cidade: $("a-cidade").value, pergunta: $("a-pergunta").value,
@@ -232,7 +275,7 @@
   function enviarForm(ev) {
     ev.preventDefault();
     if (enviando) return;
-    var v = valores(), erros = validar(v);
+    var v = valores(), erros = validar(v, undefined, cidades);
     Object.keys(IDS).forEach(function (k) { erroCampo(IDS[k], erros[k] || ""); });
     $("f-erro").hidden = true;
     var primeiro = Object.keys(IDS).filter(function (k) { return erros[k]; })[0];
@@ -555,6 +598,7 @@
       return;
     }
     iniciarTurnstile();
+    iniciarCidades();
     var t = tokenDoHash(location.hash) || ler(CHAVE_TOKEN);
     if (t) { abrirProgresso(t, null); return; }
     $("t-form").hidden = false;
