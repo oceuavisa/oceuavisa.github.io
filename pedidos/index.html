@@ -74,7 +74,7 @@
         <h2 style="margin:0;font-size:1.2rem" class="p-numero"></h2>
         <span class="selo p-status"></span>
       </div>
-      <ol class="passos" aria-label="Andamento do pedido"><li>Pago</li><li>Em produção</li><li>Em conferência</li><li>Entregue</li></ol>
+      <ol class="passos" aria-label="Andamento do pedido"><li>Pago</li><li>Em produção</li><li>Finalizando</li><li>Entregue</li></ol>
       <p class="p-info suave pequeno" style="margin:6px 0 12px"></p>
       <details class="p-perguntas"><summary>As perguntas do pedido</summary><ol></ol></details>
       <div class="p-video" hidden>
@@ -88,11 +88,12 @@
       <button class="btn sec p-abrir-video" type="button" hidden>Assistir e baixar o vídeo</button>
       <div class="aviso info p-contestacao" hidden></div>
       <details class="p-contestar" style="margin-top:14px">
-        <summary>Contestar este pedido</summary>
+        <summary>Pedir uma revisão ou contestar</summary>
         <form class="form-contestar" novalidate style="margin-top:12px">
           <div class="campo"><label>Motivo
             <select name="motivo" required>
               <option value="">Escolha…</option>
+              <option value="revisao">Quero que uma pessoa revise a minha leitura</option>
               <option value="atraso">A leitura não chegou no prazo</option>
               <option value="defeito">O vídeo não abre ou veio com defeito</option>
               <option value="dados">Dados errados (nome, data, cidade)</option>
@@ -103,7 +104,7 @@
           <div class="campo"><label>Conte o que aconteceu<span class="dica">Até 1000 caracteres. Uma pessoa da equipe lê e responde por e-mail em até 2 dias úteis.</span>
             <textarea name="texto" rows="4" maxlength="1000" required></textarea></label></div>
           <div class="erro c-erro" role="alert"></div>
-          <button class="btn cheio" type="submit">Enviar a contestação</button>
+          <button class="btn cheio" type="submit">Enviar</button>
           <p class="suave pequeno" style="margin-top:10px">Reembolso: quando cabe (veja os <a href="/termos.html#reembolso">termos</a>), ele volta pelo Pix, no mesmo valor.</p>
         </form>
         <div class="ok-lista c-ok" role="status" hidden></div>

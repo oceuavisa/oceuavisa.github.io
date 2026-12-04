@@ -41,14 +41,15 @@ window.OCA_CONFIG = {
   /* PREÇO DA VENDA (28/11): R$ 9,90 de entrada. Só MOSTRA: quem cobra é a Lambda (env PRECO_CENTAVOS de
      implantar_pagamento.sh). Trocar os dois juntos. */
   PRECO_VENDA: "R$ 9,90",
-  PRAZO_HORAS: 24,
+  PRAZO_MINUTOS: 60,  /* entrega na hora (01/12): o vídeo sai em poucos minutos; 60 min é o limite de segurança */
 
   /* PRÉVIA GRÁTIS /amostra/ ("Uma pergunta para 2027", E5).
-     AMOSTRA_URL = Function URL da Lambda `oceuavisa-amostra`. Vazia = a página mostra "ainda não abriu".
-     AMOSTRA_ABRE_EM = antes desta hora (Brasília) a página só diz quando abre.
-     TESTE 01/12: aberta hoje para o teste no ar. VOLTAR para "2026-12-09T09:00:00-03:00" depois do teste. */
-  AMOSTRA_URL: "https://kzy6nyvlgvbubne5jy7w5k3ar40kdnfn.lambda-url.us-east-1.on.aws",
-  AMOSTRA_ABRE_EM: "2026-12-01T00:00:00-03:00",
+     AMOSTRA_URL = Function URL da Lambda `oceuavisa-amostra` (`ferramentas/leitura/aws/implantar_amostra.sh url`),
+       https, sem barra no fim. Vazia = a página mostra "ainda não abriu" e não envia nada.
+     AMOSTRA_ABRE_EM = antes desta hora (Brasília) a página só diz quando abre. Lançamento: 09/12/2026 às 9h.
+     TURNSTILE_SITEKEY = chave PÚBLICA do widget Cloudflare (vazia = sem widget; ligar junto com TURNSTILE=ligado na Lambda). */
+  AMOSTRA_URL: "https://kzy6nyvlgvbubne5jy7w5k3ar40kdnfn.lambda-url.us-east-1.on.aws",  /* Lambda oceuavisa-amostra (a mesma do teste de 01/12); a página só abre na hora de AMOSTRA_ABRE_EM */
+  AMOSTRA_ABRE_EM: "2026-12-09T09:00:00-03:00",
   TURNSTILE_SITEKEY: "",
 
   /* Cupom de fundador (só o texto antigo de /leitura/ no modo "espera"). Decisão do Eduardo, 28/11/2026: sem cupom

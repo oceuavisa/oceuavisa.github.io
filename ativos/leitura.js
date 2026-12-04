@@ -66,7 +66,7 @@
   function validar() {
     var ok = true, primeiro = null;
     function falha(id, msg) { erro(id, msg); ok = false; if (!primeiro) primeiro = id; }
-    ["nome", "email", "data", "hora", "cidade", "ciente-hora", "p1", "p2", "p3", "a18", "aia", "aprazo", "aconsent"].forEach(limpa);
+    ["nome", "email", "cupom", "data", "hora", "cidade", "ciente-hora", "p1", "p2", "p3", "a18", "aia", "aprazo", "aconsent"].forEach(limpa);
     var g = $("erro-geral"); g.hidden = true;
 
     var nome = $("nome").value.trim();
@@ -122,6 +122,7 @@
       nome: $("nome").value.trim(),
       pronuncia: $("pron").value.trim(),
       email: $("email").value.trim(),
+      cupom: $("cupom").value.trim().toUpperCase(),   /* LEITURA-XXXX do Stories: o servidor confere e pula o Pix */
       nascimento: { data: $("data").value, hora: sem ? null : $("hora").value, cidade: $("cidade").value.trim() },
       sem_hora: sem,
       /* hora da confirmação "leitura prejudicada" (§2.2): o back-end deve gravar com o pedido */
@@ -142,10 +143,10 @@
   }
 
   /* ---------- prazo ----------
-     Prévia no navegador: agora + 24 h, no fuso de Brasília. O prazo que vale é o que a Lambda grava quando o Pix
+     Prévia no navegador: agora + o limite de segurança (60 min), no fuso de Brasília. O prazo que vale é o que a Lambda grava quando o Pix
      é confirmado (e vai no e-mail). */
   function dataEntrega() {
-    var d = new Date(Date.now() + (CFG.PRAZO_HORAS || 24) * 3600 * 1000);
+    var d = new Date(Date.now() + (CFG.PRAZO_MINUTOS || 60) * 60 * 1000);
     try { return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às"); }
     catch (e) { return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2); }
   }
@@ -160,7 +161,11 @@
     $("r-aviso-hora").hidden = !d.sem_hora;
     var ol = $("r-perguntas"); ol.textContent = "";
     d.perguntas.forEach(function (q) { var li = document.createElement("li"); li.textContent = q; ol.appendChild(li); });
-    $("r-preco").textContent = CFG.PRECO_VENDA || "R$ 9,90";
+    var cupom = !!d.cupom;
+    $("r-preco").textContent = cupom ? "grátis, com o cupom " + d.cupom : (CFG.PRECO_VENDA || "R$ 9,90");
+    $("r-no-pix").hidden = cupom;
+    BOTAO = cupom ? "Usar o cupom e pedir a leitura" : "Pagar com Pix";
+    $("btn-pagar").textContent = BOTAO;
     $("r-entrega").textContent = dataEntrega();
     form.hidden = true; resumo.hidden = false;
     resumo.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -189,7 +194,7 @@
   }
 
   $("btn-pagar").addEventListener("click", function () {
-    var b = this; b.disabled = true; b.textContent = "Gerando o Pix…"; $("erro-envio").textContent = "";
+    var b = this; b.disabled = true; b.textContent = dados.cupom ? "Enviando o pedido…" : "Gerando o Pix…"; $("erro-envio").textContent = "";
     if (DEMO) {  /* DEMONSTRAÇÃO: não envia nem cobra nada. */
       location.href = "/obrigado/?p=DEMO-" + Math.random().toString(36).slice(2, 8).toUpperCase() + "&demo=1";
       return;
@@ -200,6 +205,7 @@
       return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; });
     }).then(function (x) {
       if (x.s === 200 && x.j.cobranca && x.j.cobranca.id) return mostrarPix(x.j);
+      if (x.s === 422 && x.j.erro_cupom) { $("btn-editar").click(); erro("cupom", x.j.erro_cupom); $("cupom").scrollIntoView({ block: "center" }); return falhaEnvio("O cupom não foi aceito (veja o aviso no campo). Nada foi cobrado."); }
       if (x.s === 422 && x.j.crise) { $("btn-editar").click(); $("crise").hidden = false; $("crise").scrollIntoView({ block: "center" }); return falhaEnvio("Não vamos fazer esta leitura, e nada foi cobrado. Fale com alguém agora: CVV 188."); }
       if (x.s === 422 && x.j.bloqueadas) return falhaEnvio("A pergunta " + x.j.bloqueadas.map(function (q) { return q.n + " (" + q.motivo + ")"; }).join(" e a ") + " fala de um assunto que a leitura não responde. Volte, troque e tente de novo. Nada foi cobrado.");
       if (x.s === 422) return falhaEnvio("Falta algum dado no pedido. Volte, confira os campos e tente de novo. Nada foi cobrado.");
@@ -216,6 +222,17 @@
 
   function mostrarPix(r) {
     var c = r.cobranca;
+    if (r.gratis) {  /* cupom do Stories: o pedido já nasce pago, sem Pix e sem espera */
+      atual = null; parar();
+      $("btn-pagar").hidden = true; $("btn-editar").hidden = true;
+      $("pix-ok-titulo").textContent = "Cupom aplicado!";
+      $("pix-ok-numero").textContent = r.pedido;
+      $("pix-ok-email").textContent = dados.email;
+      $("pix-teste").hidden = c.ambiente !== "sandbox";
+      $("pagar").hidden = false; fase("pago"); $("pix-ok").focus();
+      $("pagar").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     atual = c.id; inicio = Date.now();
     $("btn-pagar").hidden = true; $("btn-editar").hidden = true;
     $("pix-pedido").textContent = r.pedido;

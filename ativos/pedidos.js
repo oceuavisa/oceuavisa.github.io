@@ -89,7 +89,7 @@
     (p.perguntas || []).forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
     if (p.contestacao) {
       q(".p-contestacao").hidden = false;
-      q(".p-contestacao").textContent = "Contestação " + (p.contestacao.status === "aberta" ? "aberta" : p.contestacao.status) +
+      q(".p-contestacao").textContent = "Pedido de revisão ou contestação " + (p.contestacao.status === "aberta" ? "aberto" : p.contestacao.status) +
         " em " + data(p.contestacao.em, true) + " (" + p.contestacao.motivo + "). Respondemos por e-mail em até 2 dias úteis.";
     }
     if (!p.pode_contestar) q(".p-contestar").hidden = true;
@@ -125,13 +125,13 @@
     if (texto.length < 10) { erro.textContent = "Conte o que aconteceu (pelo menos 10 caracteres)."; erro.classList.add("on"); return; }
     var b = f.querySelector("button"); b.disabled = true; b.textContent = "Enviando…";
     api("/conta/contestar", { t: sessao, numero: p.numero, motivo: motivo, texto: texto }).then(function (x) {
-      b.disabled = false; b.textContent = "Enviar a contestação";
+      b.disabled = false; b.textContent = "Enviar";
       if (x.s === 401) { esquecer(); return telaEntrar("A sessão venceu. Peça um novo link."); }
       if (x.s !== 200) { erro.textContent = x.j.erro || "Não deu certo. Tente de novo."; erro.classList.add("on"); return; }
       f.hidden = true;
       var ok = el.querySelector(".c-ok"); ok.textContent = x.j.mensagem + " Mandamos a confirmação para o seu e-mail."; ok.hidden = false;
       if (x.j.crise) { $("crise").hidden = false; $("crise").scrollIntoView({ block: "center" }); }
-    }).catch(function () { b.disabled = false; b.textContent = "Enviar a contestação"; erro.textContent = "Sem conexão."; erro.classList.add("on"); });
+    }).catch(function () { b.disabled = false; b.textContent = "Enviar"; erro.textContent = "Sem conexão."; erro.classList.add("on"); });
   }
 
   $("sair").addEventListener("click", function () { esquecer(); $("lista").textContent = ""; telaEntrar(); });
