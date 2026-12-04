@@ -132,7 +132,7 @@
         <circle cx="60" cy="6" r="4" fill="#E8B94A"/><circle cx="98" cy="60" r="3" fill="#5CE1E6"/><circle cx="34" cy="92" r="3.5" fill="#9C8CFF"/>
       </svg>
     </div>
-    <ol id="passos" class="passos" aria-label="Etapas da sua prévia"></ol>
+    <ol id="passos" class="etapas" aria-label="Etapas da sua prévia"></ol>
     <p id="p-tempo" class="tempo" role="status" aria-live="polite"></p>
     <p id="p-dica" class="suave pequeno"></p>
     <div id="p-frio" class="aviso info" hidden><strong>O estúdio está acordando.</strong> Para não gastar à toa, o servidor fica desligado quando ninguém está usando. Acordar leva até uns <strong>7 minutos</strong>, só na primeira prévia. Pode deixar esta aba aberta ou guardar o link abaixo e voltar.</div>
@@ -174,7 +174,7 @@
       <h2 class="h2-menor">Poste e ganhe a leitura completa</h2>
       <p>Poste o corte nos <strong>Stories do Instagram marcando <span class="marc">@oceuavisa</span></strong> e deixe no ar por <strong>12 horas ou mais</strong>. Quem faz isso ganha <strong>1 leitura completa grátis</strong>. O seu código está no vídeo: <span class="marc" id="s-codigo"></span></p>
       <p class="aviso info" id="s-aviso-12h"><strong>Regra das 12 horas:</strong> o Stories precisa ficar no ar por <strong>pelo menos 12 horas</strong>. Se você apagar antes, o cupom não sai. O corte já leva o seu código e a linha <em>#publi</em>: não retire.</p>
-      <div class="acoes"><button class="btn" type="button" id="s-baixar">Baixar o corte para o Stories</button><button class="btn sec" type="button" id="s-compartilhar">Postar agora</button></div>
+      <div class="acoes"><button class="btn" type="button" id="s-baixar">Baixar o corte para o Stories</button><button class="btn sec" type="button" id="s-compartilhar">Compartilhar nos Stories</button></div>
 
       <form id="form-cupom" novalidate>
         <div class="campo"><label for="c-ig">Seu @ no Instagram <span class="dica">Depois de postar, escreva o seu usuário aqui para a gente conferir.</span></label>
@@ -265,8 +265,29 @@
     <a href="https://www.instagram.com/oceuavisa">Instagram</a>
   </nav>
 </div></footer>
+<dialog id="painel-post" class="painel-post" aria-labelledby="pp-titulo">
+  <form method="dialog" class="pp-fechar"><button class="btn sec" aria-label="Fechar">Fechar</button></form>
+  <h2 id="pp-titulo" class="h2-menor">Postar nos Stories pelo computador</h2>
+  <p class="suave">O Instagram não recebe vídeo direto do computador. Faça assim, leva 2 minutos:</p>
+  <div class="pp-grade">
+    <ol class="pp-passos">
+      <li><strong>Baixe o corte.</strong> <button class="btn" type="button" id="pp-baixar">Baixar o MP4</button></li>
+      <li><strong>Copie o texto</strong> para colar na hora de postar. <button class="btn sec" type="button" id="pp-copiar">Copiar o texto</button>
+        <span id="pp-copiado" class="pequeno suave" role="status"></span></li>
+      <li><strong>Passe o vídeo para o celular</strong> (AirDrop, WhatsApp para você) ou abra esta página no celular pelo QR ao lado e baixe lá.</li>
+      <li>No Instagram: <strong>Stories</strong>, escolha o vídeo da galeria, cole o texto e <strong>marque @oceuavisa</strong>.</li>
+      <li>Deixe no ar por <strong>12 horas ou mais</strong>, depois volte aqui e escreva o seu @.</li>
+    </ol>
+    <figure class="pp-qr"><div id="pp-qr" role="img" aria-label="QR code que abre a sua prévia no celular"></div>
+      <figcaption class="pequeno suave">Abre a sua prévia no celular. Quem tem o link vê o vídeo: não publique.</figcaption></figure>
+  </div>
+  <label class="pequeno suave" for="pp-texto">Texto pronto para colar</label>
+  <textarea id="pp-texto" class="pp-texto" rows="4" readonly></textarea>
+</dialog>
+
 <script src="/ativos/config.js?v=20261201a"></script>
-<script src="/ativos/amostra.js?v=20261201b"></script>
+<script src="/ativos/qrcode.js?v=20261204a"></script>
+<script src="/ativos/amostra.js?v=20261204a"></script>
 <script>
   /* validade do cupom (config.js CUPOM_DIAS) */
   Array.prototype.forEach.call(document.querySelectorAll(".cupom-dias"), function (e) { if (window.OCA_CONFIG && window.OCA_CONFIG.CUPOM_DIAS) e.textContent = window.OCA_CONFIG.CUPOM_DIAS; });

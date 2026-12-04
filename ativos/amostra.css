@@ -16,15 +16,20 @@
 .roda.parada{animation:none}
 @keyframes gira{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.roda{animation:none}}
-.passos{list-style:none;margin:0 0 14px;padding:0;counter-reset:p}
-.passos li{display:flex;gap:12px;align-items:flex-start;padding:7px 0;color:var(--suave);font-size:1rem;line-height:1.4}
-.p-marca{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid rgba(244,239,230,.3);margin-top:1px;display:grid;place-items:center;font-size:.8rem;font-weight:700}
-.passos li.feito{color:var(--marfim)}
-.passos li.feito .p-marca{background:var(--verde);border-color:var(--verde);color:var(--noite)}
-.passos li.feito .p-marca::after{content:"✓"}
-.passos li.atual{color:var(--ouro);font-weight:600}
-.passos li.atual .p-marca{border-color:var(--ouro);border-top-color:transparent;animation:gira 1s linear infinite}
-@media(prefers-reduced-motion:reduce){.passos li.atual .p-marca{animation:none;border-top-color:var(--ouro);background:rgba(232,185,74,.25)}}
+/* lista vertical de etapas: classe própria (.etapas), para não herdar o .passos em grade do site.css */
+.etapas{list-style:none;margin:0 0 16px;padding:0;max-width:30rem}
+.etapas li{position:relative;display:grid;grid-template-columns:22px 1fr;column-gap:14px;align-items:center;min-height:36px;padding:6px 0;color:var(--suave);font-size:.98rem;line-height:1.35}
+.etapas li::before{content:"";position:absolute;left:10px;top:-14px;bottom:50%;width:2px;background:rgba(244,239,230,.16)}
+.etapas li:first-child::before{display:none}
+.etapas li.feito::before,.etapas li.atual::before{background:var(--verde)}
+.etapas .p-marca{width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(244,239,230,.3);background:var(--noite);display:grid;place-items:center;font-size:.78rem;font-weight:700;position:relative;z-index:1}
+.etapas li.feito{color:var(--marfim)}
+.etapas li.feito .p-marca{background:var(--verde);border-color:var(--verde);color:var(--noite)}
+.etapas li.feito .p-marca::after{content:"\2713"}
+.etapas li.atual{color:var(--ouro);font-weight:700;background:rgba(232,185,74,.1);border-radius:10px;margin:2px -10px;padding:8px 10px}
+.etapas li.atual .p-marca{border-color:var(--ouro);border-top-color:transparent;animation:gira 1s linear infinite}
+.etapas li.atual::before{left:20px;top:-10px}
+@media(prefers-reduced-motion:reduce){.etapas li.atual .p-marca{animation:none;border-top-color:var(--ouro);background:rgba(232,185,74,.3)}}
 .tempo{margin:0 0 6px;font-weight:600;color:var(--ciano)}
 
 /* vídeo */
@@ -67,3 +72,18 @@ details.bloco summary{cursor:pointer;font-weight:600;padding:12px 0}
 .crise-btn:hover{background:#ff8a80;color:var(--noite)}
 .crise-lista{list-style:none;padding:0}
 .crise-num{font:700 1.4rem var(--serif);color:var(--marfim)}
+
+/* painel do computador (postar nos Stories) */
+.painel-post{max-width:min(760px,calc(100vw - 32px));width:100%;border:1px solid rgba(232,185,74,.5);border-radius:16px;background:var(--noite);color:var(--marfim);padding:22px 20px;max-height:calc(100vh - 32px);overflow:auto}
+.painel-post::backdrop{background:rgba(5,8,20,.75)}
+.pp-fechar{position:absolute;top:12px;right:12px;margin:0}
+.pp-fechar .btn{min-height:36px;padding:4px 14px}
+.painel-post .h2-menor{margin-right:84px}
+.pp-grade{display:grid;grid-template-columns:1fr 190px;gap:20px;align-items:start;margin:10px 0 16px}
+.pp-passos{margin:0;padding-left:1.2em;display:grid;gap:12px}
+.pp-passos .btn{display:inline-flex;margin-top:6px;min-height:40px}
+.pp-qr{margin:0;text-align:center}
+#pp-qr{background:#fff;padding:8px;border-radius:10px;line-height:0}
+#pp-qr svg{width:100%;height:auto}
+.pp-texto{width:100%;box-sizing:border-box;background:rgba(244,239,230,.06);color:var(--marfim);border:1px solid var(--borda);border-radius:10px;padding:10px;font:inherit;resize:vertical}
+@media(max-width:560px){.pp-grade{grid-template-columns:1fr}.pp-qr{max-width:190px}}

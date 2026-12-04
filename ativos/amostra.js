@@ -441,7 +441,7 @@
     renderTexto(e.texto || []);
     renderVideo(e);
     $("t-pronto").hidden = !pronto;
-    if (pronto) { renderCupom(e); renderConversao(e); }
+    if (pronto) { renderCupom(e); renderConversao(e); preparar(); }
   }
   var ultimoPasso = 1;
 
@@ -537,21 +537,65 @@
   }
 
   function baixar(chave, nomeArq) {
-    renovarEAbrir("", function (e) { return e && e[chave] && e[chave].url; }).then(function (u) {
+    /* download_url vem com Content-Disposition: attachment (baixa mesmo de outro domínio); url é para tocar/compartilhar */
+    renovarEAbrir("", function (e) { return e && e[chave] && (e[chave].download_url || e[chave].url); }).then(function (u) {
       if (!u) return;
       var a = document.createElement("a"); a.href = u; a.download = nomeArq; a.rel = "noopener"; a.target = "_blank";
       document.body.appendChild(a); a.click(); a.remove();
     });
   }
 
-  function compartilhar() {
-    var url = location.origin + "/amostra/";
-    var nome = ultimo && ultimo.nome ? ultimo.nome : "";
-    var texto = "Fiz a minha prévia de graça no O Céu Avisa: uma pergunta para 2027, respondida em vídeo pela Lira e pelo Tales.";
-    if (navigator.share) { navigator.share({ title: "Uma pergunta para 2027", text: texto, url: url }).catch(function () {}); return; }
-    var s = $("v-copiado");
-    (navigator.clipboard ? navigator.clipboard.writeText(texto + " " + url) : Promise.reject()).then(function () { s.textContent = "Link copiado. Cole onde quiser compartilhar."; }, function () { s.textContent = "Copie o endereço: " + url; });
-    s.hidden = false; void nome;
+  /* ---------- compartilhar (vídeo e corte dos Stories) ---------- */
+  var LINHA_PUBLI = "#publi · ganhei uma leitura de @oceuavisa";
+  function textoDoPost(url) {
+    return "Ganhei uma prévia de graça do @oceuavisa: uma pergunta para 2027, respondida em vídeo pela Lira e pelo Tales.\n" + LINHA_PUBLI + "\n" + url;
+  }
+  /* O arquivo é buscado antes do clique (Safari só deixa compartilhar logo depois do toque). Só onde o navegador sabe
+     compartilhar arquivo; no desktop sem isso nem baixa à toa. */
+  var arquivoCache = { chave: "", promessa: null };
+  /* A folha de compartilhar do sistema só vale no celular/tablet (toque): no computador ela não leva ao Instagram
+     (o macOS e o Windows oferecem Mail, AirDrop…), então lá abre o painel com o passo a passo. */
+  function ehToque() { try { return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches); } catch (e) { return false; } }
+  function sabeArquivo() { return !!(navigator.canShare && typeof File === "function" && ehToque()); }
+  function buscarArquivo(chave, nome) {
+    if (arquivoCache.chave === chave && arquivoCache.promessa) return arquivoCache.promessa;
+    arquivoCache.chave = chave;
+    arquivoCache.promessa = renovarEAbrir("", function (e) { return e && e[chave] && e[chave].url; }).then(function (u) {
+      if (!u) return null;
+      return fetch(u).then(function (r) { if (!r.ok) throw new Error("http"); return r.blob(); }).then(function (b) { return new File([b], nome, { type: "video/mp4" }); });
+    }).catch(function () { arquivoCache.promessa = null; return null; });
+    return arquivoCache.promessa;
+  }
+  function chaveDoCorte() { return ultimo && ultimo.stories && ultimo.stories.url ? ["stories", "previa-stories.mp4"] : ["final", "previa-o-ceu-avisa.mp4"]; }
+  function preparar() { if (sabeArquivo() && ultimo && ultimo.etapa === "pronto") { var c = chaveDoCorte(); buscarArquivo(c[0], c[1]); } }
+
+  async function compartilhar() {
+    var c = chaveDoCorte(), url = location.origin + "/amostra/", texto = textoDoPost(url);
+    if (sabeArquivo()) {
+      var f = await buscarArquivo(c[0], c[1]);
+      try {
+        if (f && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: texto, url: url }); return; }
+      } catch (e) { if (e && e.name === "AbortError") return; /* a pessoa fechou a folha: não é erro */ }
+    }
+    abrirPainel(c[0], c[1], texto);
+  }
+
+  function qrDe(url) {
+    var box = $("pp-qr"); box.textContent = "";
+    if (typeof qrcode !== "function") return;
+    try { var q = qrcode(0, "M"); q.addData(url); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { /* sem QR: o resto do painel funciona */ }
+  }
+  function abrirPainel(chave, nome, texto) {
+    var d = $("painel-post");
+    $("pp-texto").value = texto; $("pp-copiado").textContent = "";
+    qrDe(location.origin + "/amostra/#t=" + token);
+    $("pp-baixar").onclick = function () { baixar(chave, nome); };
+    $("pp-copiar").onclick = function () {
+      var t = $("pp-texto");
+      (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(function () { $("pp-copiado").textContent = "Texto copiado."; },
+        function () { t.focus(); t.select(); $("pp-copiado").textContent = "Selecionado: use Cmd+C (ou Ctrl+C)."; });
+    };
+    if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", "");
   }
 
   /* ---------- fim da prévia: leitura completa (E8) ---------- */
@@ -636,17 +680,6 @@
     });
   }
 
-  async function compartilharStories() {
-    var u = await renovarEAbrir("", function (e) { return e && e.stories && e.stories.url; });
-    if (!u) return;
-    try {
-      var resp = await fetch(u), blob = await resp.blob();
-      var f = new File([blob], "previa-stories.mp4", { type: "video/mp4" });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: "@oceuavisa" }); return; }
-    } catch (e) { /* cai no download */ }
-    baixar("stories", "previa-stories.mp4");
-  }
-
   /* ---------- início ---------- */
   function iniciar() {
     montarPassos();
@@ -663,7 +696,7 @@
     $("conv-avise").addEventListener("click", abrirAvise);
     $("form-avise").addEventListener("submit", enviarAvise);
     $("s-baixar").addEventListener("click", function () { baixar("stories", "previa-stories.mp4"); });
-    $("s-compartilhar").addEventListener("click", compartilharStories);
+    $("s-compartilhar").addEventListener("click", compartilhar);
     $("form-cupom").addEventListener("submit", enviarCupom);
     $("a-link-copiar").addEventListener("click", function () {
       var i = $("a-link-guardar"); i.select();
