@@ -49,7 +49,7 @@ window.OCA_CONFIG = {
      AMOSTRA_ABRE_EM = antes desta hora (Brasília) a página só diz quando abre. Lançamento: 09/12/2026 às 9h.
      TURNSTILE_SITEKEY = chave PÚBLICA do widget Cloudflare (vazia = sem widget; ligar junto com TURNSTILE=ligado na Lambda). */
   AMOSTRA_URL: "https://kzy6nyvlgvbubne5jy7w5k3ar40kdnfn.lambda-url.us-east-1.on.aws",  /* Lambda oceuavisa-amostra (a mesma do teste de 01/12); a página só abre na hora de AMOSTRA_ABRE_EM */
-  AMOSTRA_ABRE_EM: "2026-12-09T09:00:00-03:00",
+  AMOSTRA_ABRE_EM: "2026-12-04T00:00:00-03:00",
   TURNSTILE_SITEKEY: "",
 
   /* Cupom de fundador (só o texto antigo de /leitura/ no modo "espera"). Decisão do Eduardo, 28/11/2026: sem cupom
