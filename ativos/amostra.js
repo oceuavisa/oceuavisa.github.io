@@ -656,7 +656,7 @@
     form.hidden = !!c; st.hidden = !c;
     if (c) {
       var t = "";
-      if (c.estado === "recebido") t = "Recebemos o seu pedido com " + (c.instagram || "o seu @") + ". Conferimos à mão, duas vezes por dia (9h e 21h). Volte a esta página (guarde o link): o resultado aparece aqui. Não mandamos direct.";
+      if (c.estado === "recebido") t = "Recebemos o seu pedido com " + (c.instagram || "o seu @") + ". Conferimos duas vezes por dia. Volte a esta página (guarde o link): o resultado aparece aqui. Não mandamos direct.";
       else if (c.estado === "confirmado") t = "Confirmado! " + (c.cupom ? "O seu cupom de leitura completa grátis é " : "A sua leitura completa está garantida.");
       else if (c.estado === "negado") t = "Não conseguimos confirmar o seu Story" + (c.motivo ? ": " + c.motivo : ".") + " Se foi engano, escreva para oceuavisa@gmail.com com o seu código.";
       $("cupom-texto").textContent = t;
