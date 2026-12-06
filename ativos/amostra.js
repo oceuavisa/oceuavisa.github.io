@@ -241,6 +241,24 @@
       ", " + DIA[t.getUTCDay()] + ", às " + t.getUTCHours() + "h" + (t.getUTCMinutes() ? pad(t.getUTCMinutes()) : "");
   }
 
+  /* Contagem regressiva até ABRE: a tela atualiza a cada segundo; o texto lido por leitor de tela, a cada minuto. Em zero, recarrega. */
+  function iniciarContagem() {
+    var caixa = $("contagem"), lida = $("contagem-lida"), minutoLido = -1;
+    if (!caixa || !ABRE) return;
+    caixa.hidden = false;
+    function plural(n, um, varios) { return n + " " + (n === 1 ? um : varios); }
+    function tique() {
+      var falta = Math.ceil((ABRE.getTime() - Date.now()) / 1000);
+      if (falta <= 0) { location.reload(); return; }
+      var d = Math.floor(falta / 86400), h = Math.floor(falta % 86400 / 3600), m = Math.floor(falta % 3600 / 60), s = falta % 60;
+      $("cg-d").textContent = d; $("cg-h").textContent = pad(h); $("cg-m").textContent = pad(m); $("cg-s").textContent = pad(s);
+      var mm = Math.floor(falta / 60);
+      if (mm !== minutoLido) { minutoLido = mm; lida.textContent = "Faltam " + plural(d, "dia", "dias") + ", " + plural(h, "hora", "horas") + " e " + plural(m, "minuto", "minutos") + "."; }
+      setTimeout(tique, 1000 - (Date.now() % 1000) + 20);
+    }
+    tique();
+  }
+
   /* ---------- formulário ---------- */
   var enviando = false;
   function erroCampo(id, msg) {
@@ -710,6 +728,7 @@
     if (!BASE || ANTES_DA_ABERTURA) {
       if (ANTES_DA_ABERTURA) { $("fechada-texto").textContent = "A prévia grátis abre em " + quando(ABRE) + ". Volte então: é uma pergunta sua sobre 2027, respondida em vídeo."; }
       else { $("fechada-texto").textContent = "A prévia grátis ainda não está no ar. Enquanto isso, entre na lista de espera e ganhe o cupom de fundador."; }
+      if (ANTES_DA_ABERTURA) iniciarContagem();
       mostrar("t-fechada"); raiz.scrollTo(0, 0);
       return;
     }

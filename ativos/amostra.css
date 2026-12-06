@@ -87,3 +87,11 @@ details.bloco summary{cursor:pointer;font-weight:600;padding:12px 0}
 #pp-qr svg{width:100%;height:auto}
 .pp-texto{width:100%;box-sizing:border-box;background:rgba(244,239,230,.06);color:var(--marfim);border:1px solid var(--borda);border-radius:10px;padding:10px;font:inherit;resize:vertical}
 @media(max-width:560px){.pp-grade{grid-template-columns:1fr}.pp-qr{max-width:190px}}
+
+/* contagem regressiva até a abertura da prévia */
+.contagem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
+.cg{background:rgba(11,16,38,.7);border:1px solid rgba(232,185,74,.45);border-radius:14px;padding:14px 4px 10px;text-align:center;min-width:0}
+.cg-n{display:block;font:700 clamp(1.9rem,9vw,3rem)/1.05 var(--serif);color:var(--ouro);font-variant-numeric:tabular-nums}
+.cg-r{display:block;margin-top:4px;font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:380px){.contagem{gap:6px}.cg-r{font-size:.7rem;letter-spacing:.04em}}

@@ -28,7 +28,7 @@
 <script src="/ativos/config.js"></script>
 <script src="/ativos/metrica.js"></script>
 <link rel="stylesheet" href="/ativos/site.css?v=20261120a">
-<link rel="stylesheet" href="/ativos/amostra.css?v=20261201a">
+<link rel="stylesheet" href="/ativos/amostra.css?v=20261205a">
 </head>
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
@@ -55,6 +55,13 @@
 <section id="t-fechada" hidden><div class="wrap estreito">
   <div class="cartao"><h2>Ainda não abriu</h2>
     <p id="fechada-texto"></p>
+    <div id="contagem" class="contagem" role="timer" aria-label="Tempo até a prévia grátis abrir" hidden>
+      <div class="cg"><span class="cg-n" id="cg-d">0</span><span class="cg-r">dias</span></div>
+      <div class="cg"><span class="cg-n" id="cg-h">00</span><span class="cg-r">horas</span></div>
+      <div class="cg"><span class="cg-n" id="cg-m">00</span><span class="cg-r">min</span></div>
+      <div class="cg"><span class="cg-n" id="cg-s">00</span><span class="cg-r">seg</span></div>
+    </div>
+    <p id="contagem-lida" class="so-leitor" aria-live="polite"></p>
     <p><a class="btn" href="/leitura/#lista">Entrar na lista de espera</a></p></div>
 </div></section>
 
@@ -286,7 +293,7 @@
 
 <script src="/ativos/config.js?v=20261201a"></script>
 <script src="/ativos/qrcode.js?v=20261204a"></script>
-<script src="/ativos/amostra.js?v=20261204a"></script>
+<script src="/ativos/amostra.js?v=20261205a"></script>
 <script>
   /* validade do cupom (config.js CUPOM_DIAS) */
   Array.prototype.forEach.call(document.querySelectorAll(".cupom-dias"), function (e) { if (window.OCA_CONFIG && window.OCA_CONFIG.CUPOM_DIAS) e.textContent = window.OCA_CONFIG.CUPOM_DIAS; });
