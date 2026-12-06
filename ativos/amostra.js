@@ -587,12 +587,29 @@
   function chaveDoCorte() { return ultimo && ultimo.stories && ultimo.stories.url ? ["stories", "previa-stories.mp4"] : ["final", "previa-o-ceu-avisa.mp4"]; }
   function preparar() { if (sabeArquivo() && ultimo && ultimo.etapa === "pronto") { var c = chaveDoCorte(); buscarArquivo(c[0], c[1]); } }
 
+  /* Copia a legenda e abre a folha SÓ com o arquivo: com text/url junto o iOS (e às vezes o Android) esconde o Instagram
+     ou descarta o vídeo. Depois da folha, um aviso diz o que colar. */
+  function copiarTexto(t) {
+    try { return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; }) : Promise.resolve(false); }
+    catch (e) { return Promise.resolve(false); }
+  }
+  function avisoPosCompartilhar(chave, copiou) {
+    var el = $(chave === "stories" ? "s-copiado" : "v-copiado");
+    var t = copiou ? "Legenda copiada: no Instagram, cole na legenda e marque @oceuavisa." : "No Instagram, marque @oceuavisa na legenda.";
+    if (chave === "stories") t += " Mantenha o #publi e deixe o Stories no ar por pelo menos 12 horas, senão o cupom não sai.";
+    el.textContent = t; el.hidden = false;
+  }
   async function compartilhar() {
     var c = chaveDoCorte(), url = location.origin + "/amostra/", texto = textoDoPost(url);
     if (sabeArquivo()) {
       var f = await buscarArquivo(c[0], c[1]);
       try {
-        if (f && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: texto, url: url }); return; }
+        if (f && navigator.canShare({ files: [f] })) {
+          /* a cópia começa no toque e o share vem logo depois (a ativação do toque ainda vale) */
+          var copiou = await Promise.race([copiarTexto(texto), new Promise(function (r) { setTimeout(function () { r(false); }, 400); })]);
+          avisoPosCompartilhar(c[0], copiou);
+          await navigator.share({ files: [f] }); return;
+        }
       } catch (e) { if (e && e.name === "AbortError") return; /* a pessoa fechou a folha: não é erro */ }
     }
     abrirPainel(c[0], c[1], texto);

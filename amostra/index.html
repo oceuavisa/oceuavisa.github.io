@@ -181,7 +181,8 @@
       <h2 class="h2-menor">Poste e ganhe a leitura completa</h2>
       <p>Poste o corte nos <strong>Stories do Instagram marcando <span class="marc">@oceuavisa</span></strong> e deixe no ar por <strong>12 horas ou mais</strong>. Quem faz isso ganha <strong>1 leitura completa grátis</strong>. O seu código está no vídeo: <span class="marc" id="s-codigo"></span></p>
       <p class="aviso info" id="s-aviso-12h"><strong>Regra das 12 horas:</strong> o Stories precisa ficar no ar por <strong>pelo menos 12 horas</strong>. Se você apagar antes, o cupom não sai. O corte já leva o seu código e a linha <em>#publi</em>: não retire.</p>
-      <div class="acoes"><button class="btn" type="button" id="s-baixar">Baixar o corte para o Stories</button><button class="btn sec" type="button" id="s-compartilhar">Compartilhar nos Stories</button></div>
+      <div class="acoes"><button class="btn" type="button" id="s-baixar">Baixar o corte para o Stories</button><button class="btn sec" type="button" id="s-compartilhar">Postar nos Stories do Instagram</button></div>
+      <p id="s-copiado" class="aviso info pequeno" role="status" hidden></p>
 
       <form id="form-cupom" novalidate>
         <div class="campo"><label for="c-ig">Seu @ no Instagram <span class="dica">Depois de postar, escreva o seu usuário aqui para a gente conferir.</span></label>
@@ -293,7 +294,7 @@
 
 <script src="/ativos/config.js?v=20261201a"></script>
 <script src="/ativos/qrcode.js?v=20261204a"></script>
-<script src="/ativos/amostra.js?v=20261205a"></script>
+<script src="/ativos/amostra.js?v=20261205b"></script>
 <script>
   /* validade do cupom (config.js CUPOM_DIAS) */
   Array.prototype.forEach.call(document.querySelectorAll(".cupom-dias"), function (e) { if (window.OCA_CONFIG && window.OCA_CONFIG.CUPOM_DIAS) e.textContent = window.OCA_CONFIG.CUPOM_DIAS; });
