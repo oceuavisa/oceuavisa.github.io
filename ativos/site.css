@@ -197,3 +197,8 @@ html[data-venda="espera"] .nao-espera{display:none!important}
 .passos li[aria-current]{font-weight:700}
 .pedido select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--borda);background:var(--noite2);color:var(--marfim);font:inherit;padding:10px 12px}
 .pedido details>summary{cursor:pointer;color:var(--ciano)}
+
+/* home: link discreto para a prévia grátis (aparece só depois de AMOSTRA_ABRE_EM; ver index.html) */
+.link-amostra{margin:0 0 10px;font-size:.98rem}
+.link-amostra a{color:var(--ciano);font-weight:600;text-underline-offset:3px}
+.link-amostra a::before{content:"\2726  ";color:var(--ouro)}

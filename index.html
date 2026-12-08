@@ -28,7 +28,7 @@
 <link rel="preload" href="/ativos/fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/ativos/config.js"></script>
 <script src="/ativos/metrica.js"></script>
-<link rel="stylesheet" href="/ativos/site.css?v=20261117a">
+<link rel="stylesheet" href="/ativos/site.css?v=20261207a">
 </head>
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
@@ -56,6 +56,17 @@
       <a class="btn so-espera" href="/leitura/#lista">Quero ser avisada(o)</a>
       <a class="btn sec" href="#amostra">Ver um exemplo</a>
     </div>
+    <p class="link-amostra" id="link-amostra" hidden><a href="/amostra/">Teste grátis com 1 pergunta</a></p>
+    <script>
+      /* Link para a prévia grátis: só aparece a partir de AMOSTRA_ABRE_EM (config.js), a mesma trava que abre /amostra/.
+         Sem JavaScript ou sem a Lambda configurada (AMOSTRA_URL vazia), fica escondido. Em localhost, ?amostra=aberta mostra para conferir. */
+      (function () {
+        var c = window.OCA_CONFIG || {}, el = document.getElementById("link-amostra");
+        var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && /[?&]amostra=aberta\b/.test(location.search);
+        var abre = c.AMOSTRA_ABRE_EM ? new Date(c.AMOSTRA_ABRE_EM).getTime() : NaN;
+        if (el && (local || (c.AMOSTRA_URL && !isNaN(abre) && Date.now() >= abre))) el.hidden = false;
+      })();
+    </script>
     <p class="pequeno suave">Conteúdo feito com IA, para reflexão e entretenimento. Para maiores de 18 anos.</p>
   </div>
 <!-- abertura:inicio (gerado por ferramentas/site/gerar_abertura.py; não editar à mão) -->

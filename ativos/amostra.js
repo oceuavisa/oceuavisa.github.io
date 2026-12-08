@@ -213,6 +213,7 @@
   function mostrar(id) {
     telas.forEach(function (t) { $(t).hidden = t !== id; });
     $("hero-amostra").hidden = id === "t-prog" || id === "t-crise" || id === "t-aviso";
+    if ($("exemplo")) $("exemplo").hidden = $("hero-amostra").hidden;   /* exemplo (Lira, Tales, vídeo da Marina) só junto do topo */
     var alvo = $(id);
     alvo.setAttribute("tabindex", "-1");
     alvo.focus({ preventScroll: true });
@@ -744,7 +745,7 @@
 
     if (!BASE || ANTES_DA_ABERTURA) {
       if (ANTES_DA_ABERTURA) { $("fechada-texto").textContent = "A prévia grátis abre em " + quando(ABRE) + ". Volte então: é uma pergunta sua sobre 2027, respondida em vídeo."; }
-      else { $("fechada-texto").textContent = "A prévia grátis ainda não está no ar. Enquanto isso, entre na lista de espera e ganhe o cupom de fundador."; }
+      else { $("fechada-texto").textContent = "A prévia grátis ainda não está no ar. Volte em breve: é uma pergunta sua sobre 2027, respondida em vídeo."; }
       if (ANTES_DA_ABERTURA) iniciarContagem();
       mostrar("t-fechada"); raiz.scrollTo(0, 0);
       return;

@@ -27,8 +27,8 @@
 <link rel="preload" href="/ativos/fontes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/ativos/config.js"></script>
 <script src="/ativos/metrica.js"></script>
-<link rel="stylesheet" href="/ativos/site.css?v=20261120a">
-<link rel="stylesheet" href="/ativos/amostra.css?v=20261205a">
+<link rel="stylesheet" href="/ativos/site.css?v=20261207a">
+<link rel="stylesheet" href="/ativos/amostra.css?v=20261207a">
 </head>
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
@@ -43,10 +43,13 @@
 <main id="conteudo">
 
 <section class="hero-amostra" id="hero-amostra"><div class="wrap estreito">
-  <span class="sobre">Prévia grátis · uma por pessoa</span>
+  <div class="hero-dupla">
+    <span class="avatares" aria-hidden="true"><img src="/ativos/lira.webp" width="48" height="48" alt=""><img src="/ativos/tales.webp" width="48" height="48" alt=""></span>
+    <span class="sobre">Prévia grátis · uma por pessoa</span>
+  </div>
   <h1>Uma pergunta para 2027</h1>
   <p class="lead">Você faz <strong>uma pergunta</strong>. A Lira tira 3 cartas, o Tales lê o seu mapa e os próximos meses do céu, e você assiste à resposta num <strong>vídeo de 3 a 4 minutos</strong>, falado pelo seu nome. De graça, sem senha nem cadastro.</p>
-  <p class="pequeno suave"><span class="selo">Feito com IA</span> Tales e Lira são personagens de computador; o texto e as vozes são gerados por IA. As cartas são sorteadas por um programa, nunca pela IA. Para maiores de 18 anos, para reflexão e entretenimento.</p>
+  <p class="pequeno suave ia-nota"><span class="selo">Feito com IA</span> Tales e Lira são personagens de computador; texto e vozes são gerados por IA. As cartas são sorteadas por um programa, nunca pela IA. Para maiores de 18 anos, para reflexão e entretenimento.</p>
 </div></section>
 
 <noscript><section><div class="wrap estreito"><div class="aviso">Esta página precisa de JavaScript para enviar a sua pergunta e mostrar o vídeo. Ative o JavaScript no navegador e recarregue.</div></div></section></noscript>
@@ -62,7 +65,10 @@
       <div class="cg"><span class="cg-n" id="cg-s">00</span><span class="cg-r">seg</span></div>
     </div>
     <p id="contagem-lida" class="so-leitor" aria-live="polite"></p>
-    <p><a class="btn" href="/leitura/#lista">Entrar na lista de espera</a></p></div>
+    <div class="enquanto">
+      <p class="pequeno">Este botão <strong>não é a prévia grátis</strong>: é a lista de espera da <strong>leitura completa</strong> (3 perguntas, paga), que ainda não está à venda.</p>
+      <p><a class="btn sec" href="/leitura/#lista">Lista de espera da leitura completa</a></p>
+    </div></div>
 </div></section>
 
 <!-- 1. Formulário -->
@@ -120,6 +126,27 @@
     <button class="btn cheio" type="submit" id="a-enviar">Ver a minha prévia</button>
     <p class="pequeno suave" style="margin-top:12px">O vídeo pode levar alguns minutos: se o estúdio estiver dormindo, acordar leva até uns 7. Você acompanha tudo na tela seguinte e pode guardar o link para voltar depois.</p>
   </form>
+</div></section>
+
+<!-- Exemplo para quem chega pelo vídeo (aparece junto com o topo da página: fechada e formulário) -->
+<section id="exemplo" class="exemplo-amostra" aria-labelledby="ex-titulo"><div class="wrap estreito">
+  <div class="ex-grade">
+    <figure class="ex-video">
+      <video class="amostra-video" controls preload="none" playsinline poster="/ativos/amostra/amostra-marina-capa.webp" width="720" height="1280" aria-describedby="ex-legenda">
+        <source src="/ativos/amostra/amostra-marina.mp4" type="video/mp4">
+        <track kind="captions" srclang="pt-BR" label="Português (Brasil)" src="/ativos/amostra/amostra-marina.vtt">
+        Seu navegador não toca vídeo. O exemplo foi feito com IA para uma pessoa fictícia.
+      </video>
+      <figcaption id="ex-legenda" class="suave pequeno"><span class="selo">Exemplo</span> Feito com IA para uma pessoa fictícia (Marina). Trecho de 1 minuto e meio.</figcaption>
+    </figure>
+    <div>
+      <span class="sobre">Veja antes de perguntar</span>
+      <h2 id="ex-titulo" class="h2-menor">Quem responde a sua pergunta</h2>
+      <div class="dupla-mini"><img src="/ativos/lira.webp" width="64" height="64" alt="Lira, personagem de IA do canal"><p><strong>Lira, as cartas.</strong> Mostra as 3 cartas que o programa sorteou para você e o que cada uma diz.</p></div>
+      <div class="dupla-mini"><img src="/ativos/tales.webp" width="64" height="64" alt="Tales, personagem de IA do canal"><p><strong>Tales, o céu.</strong> Lê o seu mapa e o que os próximos meses do céu trazem para a sua pergunta.</p></div>
+      <p class="pequeno suave">O vídeo é um exemplo feito para uma pessoa fictícia. Não mostramos prévias de pessoas de verdade: a sua é só sua.</p>
+    </div>
+  </div>
 </div></section>
 
 <!-- 2. Progresso e resultado -->
@@ -261,7 +288,7 @@
   <div>
     <p><strong>O Céu Avisa</strong> · astrologia e tarô sobre o mundo</p>
     <p><span class="selo">Conteúdo feito com IA</span> Tales e Lira são personagens de computador; textos e vozes são gerados por IA. Astrologia e tarô são para reflexão e entretenimento.</p>
-    <p>Contato: <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a></p>
+    <p>Contato: <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a> · CNPJ 69.800.329/0001-33</p>
   </div>
   <nav aria-label="Rodapé">
     <a href="/perguntas/">Perguntas</a>
@@ -269,7 +296,9 @@
     <a href="/amostra/termos/">Termos da prévia</a>
     <a href="/privacidade.html">Privacidade do site</a>
     <a href="/termos.html">Termos do site</a>
+    <a href="https://www.youtube.com/channel/UC0RSvlqVQVnGeF4RLn_7RAg">YouTube</a>
     <a href="https://www.instagram.com/oceuavisa">Instagram</a>
+    <a href="https://www.tiktok.com/@oceuavisa">TikTok</a>
   </nav>
 </div></footer>
 <dialog id="painel-post" class="painel-post" aria-labelledby="pp-titulo">
@@ -294,7 +323,7 @@
 
 <script src="/ativos/config.js?v=20261201a"></script>
 <script src="/ativos/qrcode.js?v=20261204a"></script>
-<script src="/ativos/amostra.js?v=20261205b"></script>
+<script src="/ativos/amostra.js?v=20261207a"></script>
 <script>
   /* validade do cupom (config.js CUPOM_DIAS) */
   Array.prototype.forEach.call(document.querySelectorAll(".cupom-dias"), function (e) { if (window.OCA_CONFIG && window.OCA_CONFIG.CUPOM_DIAS) e.textContent = window.OCA_CONFIG.CUPOM_DIAS; });

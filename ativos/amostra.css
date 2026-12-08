@@ -1,6 +1,39 @@
 /* /amostra/: prévia grátis. Complementa o site.css (mesmos tokens). Mobile primeiro. */
-.hero-amostra{padding:32px 0 8px}
-@media(min-width:860px){.hero-amostra{padding:56px 0 12px}}
+/* topo compacto (07/12): o botão do cartão "Ainda não abriu" e o começo do formulário aparecem sem rolar em 390x844 e 1280x800 */
+.hero-amostra{padding:14px 0 0}
+.hero-amostra h1{font-size:clamp(1.75rem,7.2vw,2.6rem);margin:0 0 .3em}
+.hero-amostra .lead{font-size:1rem;line-height:1.5;margin:0 0 .5em}
+.hero-amostra .ia-nota{font-size:.8rem;line-height:1.45;margin:0}
+.hero-dupla{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+.hero-dupla .sobre{margin:0}
+.avatares{display:flex;flex:none}
+.avatares img{width:40px;height:40px;border-radius:50%;border:2px solid rgba(232,185,74,.6);object-fit:cover;background:var(--noite)}
+.avatares img+img{margin-left:-10px}
+#t-fechada,#t-form{padding:14px 0 28px}
+#t-fechada .cartao{padding:16px 18px}
+#t-fechada h2{font-size:1.35rem;margin:0 0 .3em}
+#t-fechada #fechada-texto{margin:0;font-size:1rem;line-height:1.5}
+.enquanto{border-top:1px solid var(--borda);margin-top:12px;padding-top:10px}
+.enquanto .pequeno{margin:0 0 10px;color:var(--suave)}
+.enquanto .btn{width:100%;min-height:46px;padding:10px 18px;font-size:.98rem}
+@media(min-width:860px){
+  .hero-amostra{padding:28px 0 0}
+  .hero-amostra .lead{font-size:1.08rem}
+  .avatares img{width:48px;height:48px}
+  #t-fechada,#t-form{padding:20px 0 36px}
+  .enquanto .btn{width:auto}
+}
+
+/* exemplo: Lira, Tales e o vídeo da Marina (pessoa fictícia) para quem chega pelo vídeo */
+.exemplo-amostra{padding:28px 0 44px;border-top:1px solid var(--borda)}
+.ex-grade{display:grid;gap:22px;align-items:center}
+.ex-video{margin:0}
+.ex-video .amostra-video{width:min(100%,240px)}
+.ex-video figcaption{width:min(100%,260px);margin:10px auto 0;text-align:center}
+.exemplo-amostra .dupla-mini{align-items:flex-start;margin:0 0 12px}
+.exemplo-amostra .dupla-mini img{width:52px;height:52px;flex:none}
+.exemplo-amostra .dupla-mini p{margin:0}
+@media(min-width:640px){.ex-grade{grid-template-columns:240px 1fr;gap:36px}}
 .h1-menor{font-size:clamp(1.7rem,6.5vw,2.4rem)}
 .h2-menor{font-size:1.35rem}
 .pron{margin:-6px 0 18px}
@@ -89,9 +122,12 @@ details.bloco summary{cursor:pointer;font-weight:600;padding:12px 0}
 @media(max-width:560px){.pp-grade{grid-template-columns:1fr}.pp-qr{max-width:190px}}
 
 /* contagem regressiva até a abertura da prévia */
-.contagem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 22px}
-.cg{background:rgba(11,16,38,.7);border:1px solid rgba(232,185,74,.45);border-radius:14px;padding:14px 4px 10px;text-align:center;min-width:0}
-.cg-n{display:block;font:700 clamp(1.9rem,9vw,3rem)/1.05 var(--serif);color:var(--ouro);font-variant-numeric:tabular-nums}
+.contagem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 4px}
+.cg{background:rgba(11,16,38,.7);border:1px solid rgba(232,185,74,.45);border-radius:14px;padding:10px 4px 8px;text-align:center;min-width:0}
+.cg-n{display:block;font:700 clamp(1.6rem,7.5vw,2.6rem)/1.05 var(--serif);color:var(--ouro);font-variant-numeric:tabular-nums}
 .cg-r{display:block;margin-top:4px;font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:380px){.contagem{gap:6px}.cg-r{font-size:.7rem;letter-spacing:.04em}}
+
+/* a tela que recebe o foco por programa (mostrar()) é um contêiner, não um controle: sem o contorno que cobria o topo */
+section[tabindex="-1"]:focus,section[tabindex="-1"]:focus-visible{outline:none}
