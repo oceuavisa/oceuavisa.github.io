@@ -38,7 +38,7 @@
     <a class="opc" href="/#como-funciona">Como funciona</a>
     <a class="opc" href="/perguntas/">Perguntas</a>
     <a class="cta-mini so-venda" href="/leitura/">Quero a minha leitura</a>
-    <a class="cta-mini so-espera" href="/leitura/#lista">Quero ser avisada(o)</a>
+    <a class="opc" href="/amostra/">Prévia grátis</a>
   </nav>
 </div></header>
 <main id="conteudo">
@@ -48,25 +48,12 @@
     <span class="sobre">Leitura personalizada · astrologia + tarô</span>
     <h1>O seu céu e as suas cartas, em vídeo.</h1>
     <p class="lead">Conte três perguntas e a data em que você nasceu. Na hora, o Tales lê o seu mapa e os próximos meses do céu, e a Lira tira as cartas de cada pergunta. Você recebe um <strong>vídeo vertical</strong> para assistir e baixar.</p>
-    <p class="preco so-venda"><b>R$ 9,90</b> <span class="suave pequeno">promoção de entrada · Pix</span></p>
-    <div class="aviso info so-espera"><strong>Os pedidos abrem em breve, por R$ 9,90</strong> (promoção de entrada). Entre na lista de espera e a gente avisa quando abrir.</div>
-    <div class="aviso info so-fechada nao-espera"><strong>Em breve.</strong> Estamos preparando a abertura dos pedidos. Enquanto isso, acompanhe os vídeos do canal e veja abaixo como a leitura vai funcionar.</div>
+    <p class="preco so-venda"><b>R$ 9,90</b> <s class="preco-cheio">R$ 49,90</s> <span class="suave pequeno">promoção de entrada · Pix · chega na hora</span></p>
     <div class="acoes">
       <a class="btn so-venda" href="/leitura/">Quero a minha leitura</a>
-      <a class="btn so-espera" href="/leitura/#lista">Quero ser avisada(o)</a>
-      <a class="btn sec" href="#amostra">Ver um exemplo</a>
+      <a class="btn sec" href="/amostra/">Prévia grátis</a>
     </div>
-    <p class="link-amostra" id="link-amostra" hidden><a href="/amostra/">Teste grátis com 1 pergunta</a></p>
-    <script>
-      /* Link para a prévia grátis: só aparece a partir de AMOSTRA_ABRE_EM (config.js), a mesma trava que abre /amostra/.
-         Sem JavaScript ou sem a Lambda configurada (AMOSTRA_URL vazia), fica escondido. Em localhost, ?amostra=aberta mostra para conferir. */
-      (function () {
-        var c = window.OCA_CONFIG || {}, el = document.getElementById("link-amostra");
-        var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && /[?&]amostra=aberta\b/.test(location.search);
-        var abre = c.AMOSTRA_ABRE_EM ? new Date(c.AMOSTRA_ABRE_EM).getTime() : NaN;
-        if (el && (local || (c.AMOSTRA_URL && !isNaN(abre) && Date.now() >= abre))) el.hidden = false;
-      })();
-    </script>
+    <p class="pequeno suave"><a href="#amostra">Ver um exemplo de leitura</a> · <a href="/amostra/">Fazer a prévia grátis (1 pergunta)</a></p>
     <p class="pequeno suave">Conteúdo feito com IA, para reflexão e entretenimento. Para maiores de 18 anos.</p>
   </div>
 <!-- abertura:inicio (gerado por ferramentas/site/gerar_abertura.py; não editar à mão) -->
@@ -80,15 +67,39 @@
 <!-- abertura:fim -->
 </div></section>
 
+<section class="faixa" id="ofertas"><div class="wrap">
+  <span class="sobre">Dois jeitos de começar</span>
+  <h2>Escolha o seu</h2>
+  <div class="grade dois">
+    <div class="cartao"><span class="selo">De graça</span>
+      <h3>Prévia grátis: uma pergunta para 2027</h3>
+      <p>Você faz <strong>uma pergunta</strong>, a Lira tira 3 cartas e o Tales lê o seu céu. Você assiste a um <strong>vídeo de 3 a 4 minutos</strong>, falado pelo seu nome. Sem senha e sem cadastro.</p>
+      <p class="pequeno suave" id="previa-quando">Abre em 9 de dezembro, às 9h.</p>
+      <a class="btn sec" href="/amostra/">Fazer a prévia grátis</a></div>
+    <div class="cartao so-venda"><span class="selo">Leitura completa</span>
+      <h3>3 perguntas, vídeo e PDF</h3>
+      <p>Mapa natal, os próximos 6 meses do céu e 3 cartas para cada pergunta, num vídeo vertical de 7 a 9 minutos, com o seu nome. <strong>Chega na hora</strong>, em poucos minutos.</p>
+      <p class="preco"><b>R$ 9,90</b> <s class="preco-cheio">R$ 49,90</s> <span class="suave pequeno">promoção de entrada · Pix</span></p>
+      <a class="btn" href="/leitura/">Quero a minha leitura</a></div>
+  </div>
+  <script>
+    /* Texto da prévia: a trava é AMOSTRA_ABRE_EM (config.js), a mesma que abre /amostra/. Depois dela, o aviso some. */
+    (function () {
+      var c = window.OCA_CONFIG || {}, el = document.getElementById("previa-quando");
+      var abre = c.AMOSTRA_ABRE_EM ? new Date(c.AMOSTRA_ABRE_EM).getTime() : NaN;
+      var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && /[?&]amostra=aberta\b/.test(location.search);
+      if (el && (local || !c.AMOSTRA_URL || isNaN(abre) || Date.now() >= abre)) el.hidden = true;
+    })();
+  </script>
+</div></section>
+
 <section id="como-funciona"><div class="wrap">
   <span class="sobre">Como funciona</span>
-  <h2 class="so-venda">Três passos, sem cadastro</h2>
-  <h2 class="so-espera">Dois passos, sem cadastro</h2>
-  <div class="grade tres por-modo">
+  <h2>Três passos, sem cadastro</h2>
+  <div class="grade tres">
     <div class="cartao"><span class="passo-n" aria-hidden="true">1</span><h3>Você conta</h3><p>Nome, data, hora e cidade em que nasceu (se não souber a hora, tudo bem) e três perguntas sobre o que importa para você agora.</p></div>
-    <div class="cartao so-venda"><span class="passo-n" aria-hidden="true">2</span><h3>Você paga</h3><p>Pix ou cartão, com o preço final na tela. Se a leitura não puder ser feita, o dinheiro volta.</p></div>
+    <div class="cartao so-venda"><span class="passo-n" aria-hidden="true">2</span><h3>Você paga</h3><p>Pix, com o preço final na tela. Se a leitura não puder ser feita, o dinheiro volta.</p></div>
     <div class="cartao so-venda"><span class="passo-n" aria-hidden="true">3</span><h3>Você recebe</h3><p>Em poucos minutos chega um e-mail com o link do vídeo, que fica em <a href="/pedidos/">Meus pedidos</a> por 30 dias.</p></div>
-    <div class="cartao so-espera"><span class="passo-n" aria-hidden="true">2</span><h3>Você é avisada(o)</h3><p>Os pedidos ainda não abriram. Entre na <a href="/leitura/#lista">lista de espera</a> e a gente avisa uma vez, quando abrir, por R$ 9,90.</p></div>
   </div>
 </div></section>
 
@@ -143,7 +154,7 @@
 <section class="so-venda"><div class="wrap estreito">
   <h2>Quanto custa</h2>
   <div class="cartao">
-    <p class="preco"><b>R$ 9,90</b></p>
+    <p class="preco"><b>R$ 9,90</b> <s class="preco-cheio">R$ 49,90</s></p>
     <p>Promoção de entrada, por Pix. Inclui o vídeo e as 3 perguntas. Sem assinatura e sem taxa escondida. Reembolso integral se a leitura não for entregue.</p>
     <a class="btn cheio" href="/leitura/">Quero a minha leitura</a>
   </div>
@@ -156,7 +167,7 @@
   <div>
     <p><strong>O Céu Avisa</strong> · astrologia e tarô sobre o mundo</p>
     <p><span class="selo">Conteúdo feito com IA</span> Tales e Lira são personagens de computador; textos e vozes são gerados por IA. Astrologia e tarô são para reflexão e entretenimento.</p>
-    <p>Contato: <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a> · CNPJ 69.800.329/0001-33</p>
+    <p>Contato: <a href="mailto:oceuavisa@gmail.com">oceuavisa@gmail.com</a></p>
   </div>
   <nav aria-label="Rodapé">
     <a class="so-venda" href="/leitura/">Pedir leitura</a>

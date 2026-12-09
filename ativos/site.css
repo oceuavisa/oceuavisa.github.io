@@ -74,7 +74,6 @@ p{margin:0 0 1em}
 /* cartões e grades */
 .grade{display:grid;gap:16px}
 @media(min-width:720px){.grade.tres{grid-template-columns:repeat(3,1fr)}.grade.dois{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:720px){html[data-venda="espera"] .grade.por-modo{grid-template-columns:repeat(2,1fr)}}
 .cartao{background:rgba(20,27,61,.72);border:1px solid var(--borda);border-radius:var(--raio);padding:22px}
 .cartao h3{margin-bottom:.35em}
 .cartao p:last-child{margin-bottom:0}
@@ -164,10 +163,6 @@ html[data-venda="aberta"] .so-fechada{display:none!important}
 /* preço (config.js PRECO): "esconder" tira .so-preco e mostra .sem-preco */
 html[data-preco="esconder"] .so-preco{display:none!important}
 html:not([data-preco="esconder"]) .sem-preco{display:none!important}
-/* lista de espera (config.js MODO "espera"): .so-espera só aparece nesse modo; .nao-espera some nele */
-html:not([data-venda="espera"]) .so-espera{display:none!important}
-html[data-venda="espera"] .nao-espera{display:none!important}
-.lista-espera input[type=email]{font-size:1.05rem}
 .isca{position:absolute!important;left:-5000px!important;width:1px;height:1px;overflow:hidden}
 .ok-lista{border-left:4px solid var(--verde);background:rgba(127,209,168,.10);padding:16px 18px;border-radius:0 12px 12px 0;margin:0 0 16px}
 .ok-lista p{margin:12px 0 0}

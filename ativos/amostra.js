@@ -157,13 +157,9 @@
 
   /* ---------- conversão para a leitura completa (E8) ----------
      Tudo depende só do config.js: com PIX_LIGADO true e MODO "aberta" o botão leva a /leitura/ com os dados
-     preenchidos; senão vira "Me avise quando abrir" (lista de espera, com consentimento próprio). */
+     preenchidos. Sem a venda aberta, o bloco some. */
   var CHAVE_DADOS = "oca_previa_dados";        /* sessionStorage: os dados do formulário, só até fechar a aba */
   var CHAVE_PREENCHE = "oca_leitura_preenche"; /* sessionStorage: o que /leitura/ lê e apaga (ativos/preencher-da-previa.js) */
-  function modoConversao(cfg, forcarVenda) {
-    cfg = cfg || {};
-    return forcarVenda || (cfg.PIX_LIGADO === true && cfg.MODO === "aberta") ? "venda" : "espera";
-  }
   /* O que /leitura/ recebe: nome, e-mail, nascimento e a pergunta da prévia como pergunta 1. `dados` vem do
      formulário (pode faltar se a pessoa reabriu o link); `estado` é a resposta de /amostra/estado. */
   function preenchimento(dados, estado, cupom) {
@@ -176,12 +172,6 @@
     if (cupom) p.cupom = cupom;
     return p;
   }
-  /* corpo de POST {LISTA_URL}/inscrever (lista.js): o e-mail da prévia, a caixa de consentimento própria e a origem */
-  function corpoLista(email, consentimento, origem, isca) {
-    return { email: String(email || "").trim(), maior18: true, consentimento: consentimento === true, novidades: false,
-      origem: origem || {}, pagina: "/amostra/", site: isca || "" };
-  }
-
   /* campo da API → id do campo no formulário */
   var CAMPO_ID = { nome: "a-nome", pronuncia: "a-pron", email: "a-email", nascimento: "a-data", data: "a-data", hora: "a-hora",
     cidade: "a-cidade", pergunta: "a-pergunta", menor: "a-data" };
@@ -189,7 +179,7 @@
   var API = { PASSOS: PASSOS, DICAS: DICAS, validar: validar, normalizarInstagram: normalizarInstagram, tokenDoHash: tokenDoHash,
     aparelhoNovo: aparelhoNovo, passoDe: passoDe, tempoTexto: tempoTexto, rotulo: rotulo, classificarErro: classificarErro,
     idadeEm: idadeEm, CAMPO_ID: CAMPO_ID, checarCidade: checarCidade, sugerirCidades: sugerirCidades,
-    modoConversao: modoConversao, preenchimento: preenchimento, corpoLista: corpoLista, CHAVE_DADOS: CHAVE_DADOS, CHAVE_PREENCHE: CHAVE_PREENCHE };
+    preenchimento: preenchimento, CHAVE_DADOS: CHAVE_DADOS, CHAVE_PREENCHE: CHAVE_PREENCHE };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (typeof document === "undefined") return;
 
@@ -637,50 +627,15 @@
   /* ---------- fim da prévia: leitura completa (E8) ---------- */
   var FORCAR_VENDA = local && query.get("pix") === "1";
   function renderConversao(e) {
-    var venda = modoConversao(CFG, FORCAR_VENDA) === "venda";
-    $("conv-venda").hidden = !venda;
-    $("conv-espera").hidden = venda;
-    if (venda) $("conv-texto").textContent = (e.nome ? e.nome + ", a" : "A") + " leitura completa tem 3 perguntas, mapa e trânsitos de 6 meses, vídeo e PDF" + (CFG.PRECO_VENDA ? " por " + CFG.PRECO_VENDA : "") + ". Já levamos os seus dados e a sua pergunta para o pedido.";
-    else if (!$("avise-ok").hidden || !$("form-avise").hidden) return;
-    else $("conv-texto").textContent = (e.nome ? e.nome + ", a" : "A") + " leitura completa (3 perguntas, mapa e trânsitos de 6 meses, vídeo e PDF) ainda não abriu. Deixe o seu e-mail e a gente avisa quando abrir.";
+    var venda = FORCAR_VENDA || (CFG.PIX_LIGADO === true && CFG.MODO === "aberta");
+    $("bloco-conversao").hidden = !venda;
+    $("conv-texto").textContent = (e.nome ? e.nome + ", a" : "A") + " leitura completa tem 3 perguntas, mapa e trânsitos de 6 meses, vídeo e PDF" + (CFG.PRECO_VENDA ? " por " + CFG.PRECO_VENDA : "") + ". Já levamos os seus dados e a sua pergunta para o pedido.";
   }
 
   function irParaLeitura() {
     var c = ultimo && ultimo.cupom && ultimo.cupom.estado === "confirmado" ? ultimo.cupom.cupom : "";
     guardarAba(CHAVE_PREENCHE, preenchimento(lerAba(CHAVE_DADOS), ultimo, c));
     location.href = "/leitura/" + (query.get("pix") === "1" && local ? "?pix=1" : "") + "#form";
-  }
-
-  function abrirAvise() {
-    var dados = lerAba(CHAVE_DADOS) || {};
-    $("form-avise").hidden = false; $("conv-avise").hidden = true;
-    if (dados.email && !$("avise-email").value) $("avise-email").value = dados.email;
-    $("avise-email").focus();
-  }
-
-  function enviarAvise(ev) {
-    ev.preventDefault();
-    var email = $("avise-email").value.trim(), er = $("e-avise-email"), ec = $("e-avise-consent");
-    er.textContent = ""; ec.textContent = ""; $("avise-erro").hidden = true;
-    var ok = true;
-    if (!EMAIL.test(email)) { er.textContent = "Confira o e-mail: algo como nome@exemplo.com."; ok = false; }
-    if (!$("avise-consent").checked) { ec.textContent = "Para entrar na lista, marque a autorização do uso do e-mail."; ok = false; }
-    if (!ok) { (EMAIL.test(email) ? $("avise-consent") : $("avise-email")).focus(); return; }
-    var b = $("avise-enviar"); b.disabled = true; b.textContent = "Enviando…";
-    var url = (CFG.LISTA_URL || "").replace(/\/+$/, "");
-    var corpo = corpoLista(email, true, utm(), $("avise-site").value);
-    var envio = !url ? Promise.resolve({ status: 200, json: { ok: true } })   /* sem LISTA_URL: demonstração, nada é enviado */
-      : fetch(url + "/inscrever", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo),
-          credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" })
-          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, json: j }; }); })
-          .catch(function () { return { status: 0, json: {} }; });
-    envio.then(function (r) {
-      b.disabled = false; b.textContent = "Quero ser avisada(o)";
-      if (r.status === 200 && r.json.ok) { $("form-avise").hidden = true; $("avise-ok").hidden = false; $("avise-ok").focus(); return; }
-      $("avise-erro").textContent = r.status === 429 ? "Muitas tentativas seguidas. Espere alguns minutos e tente de novo."
-        : r.status === 0 ? "Sem conexão com o servidor. Confira a internet e tente de novo." : (r.json && r.json.erro) || "Não deu certo agora. Tente de novo em instantes.";
-      $("avise-erro").hidden = false;
-    });
   }
 
   /* ---------- corte para Stories e cupom ---------- */
@@ -729,8 +684,6 @@
     $("v-baixar").addEventListener("click", function () { baixar("final", "previa-o-ceu-avisa.mp4"); });
     $("v-compartilhar").addEventListener("click", compartilhar);
     $("conv-comprar").addEventListener("click", irParaLeitura);
-    $("conv-avise").addEventListener("click", abrirAvise);
-    $("form-avise").addEventListener("submit", enviarAvise);
     $("s-baixar").addEventListener("click", function () { baixar("stories", "previa-stories.mp4"); });
     $("s-compartilhar").addEventListener("click", compartilhar);
     $("form-cupom").addEventListener("submit", enviarCupom);
