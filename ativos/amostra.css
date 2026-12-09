@@ -44,7 +44,6 @@
 
 /* espera */
 .espera{padding:22px 18px}
-.roda-box{display:grid;place-items:center;margin:0 0 14px}
 .roda{animation:gira 24s linear infinite}
 .roda.parada{animation:none}
 @keyframes gira{to{transform:rotate(360deg)}}
@@ -67,7 +66,8 @@
 
 /* vídeo */
 .video-bloco,.bloco{margin:22px 0}
-#video{display:block;width:100%;aspect-ratio:16/9;max-height:72vh;background:#000;border-radius:14px;border:1px solid var(--borda)}
+/* o vídeo da prévia é vertical (9:16): sem as tarjas pretas do 16:9 */
+#video{display:block;aspect-ratio:9/16;width:auto;max-width:100%;max-height:68vh;margin:0 auto;background:#000;border-radius:14px;border:1px solid var(--borda)}
 
 /* cartas */
 .cartas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
@@ -131,3 +131,102 @@ details.bloco summary{cursor:pointer;font-weight:600;padding:12px 0}
 
 /* a tela que recebe o foco por programa (mostrar()) é um contêiner, não um controle: sem o contorno que cobria o topo */
 section[tabindex="-1"]:focus,section[tabindex="-1"]:focus-visible{outline:none}
+
+/* formulário em micro-etapas (09/12/2026): um passo por tela, celular primeiro */
+.f-topo{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.f-passo-txt{flex:none;font:700 .78rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ouro)}
+.f-barra{flex:1;height:6px;border-radius:99px;background:rgba(244,239,230,.14);overflow:hidden}
+.f-barra span{display:block;height:100%;width:25%;background:linear-gradient(90deg,var(--ouro),var(--ciano));border-radius:99px;transition:width .35s}
+@media(prefers-reduced-motion:reduce){.f-barra span{transition:none}}
+.f-titulo{margin:0 0 .25em}
+.f-titulo:focus{outline:none}
+.f-sub{margin:0 0 14px;color:var(--suave);font-size:.98rem;line-height:1.5}
+.temas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.tema{min-height:54px;padding:10px 12px;border-radius:14px;border:1.5px solid rgba(232,185,74,.55);background:rgba(20,27,61,.7);color:var(--marfim);font:600 1rem/1.2 var(--sans);cursor:pointer;text-align:center}
+.tema:hover{background:rgba(232,185,74,.12)}
+.tema[aria-pressed="true"]{background:var(--ouro);border-color:var(--ouro);color:var(--noite)}
+.f-limites{margin:6px 0 0}
+#a-pergunta{min-height:0}
+.opcional{border:1px solid var(--borda);border-radius:12px;background:rgba(20,27,61,.55);margin:0 0 14px;padding:0 14px}
+.opcional summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--ciano)}
+.opcional[open]{padding-bottom:4px}
+.opcional>p{margin:0 0 12px}
+#a-semmapa{margin:0 0 14px}
+.f-acoes{margin:6px 0 12px}
+.f-acoes .f-voltar{flex:0 0 auto;padding-left:20px;padding-right:20px}
+.f-acoes .btn:not(.f-voltar){flex:1 1 180px}
+.f-depois{margin:6px 0 4px;color:var(--marfim);font-weight:600}
+#f-cartas{margin:6px 0 10px}
+#f-cartas .carta{aspect-ratio:2/3.3}
+.aceite>span{display:grid;gap:6px}
+.aceite-frase{display:block;line-height:1.45}
+.pulsa{animation:pulsa 1.6s ease-in-out 2}
+@keyframes pulsa{50%{box-shadow:0 0 0 8px rgba(232,185,74,.25)}}
+@media(prefers-reduced-motion:reduce){.pulsa{animation:none}}
+@media(max-width:360px){.temas{grid-template-columns:1fr}}
+
+/* limpeza (09/12/2026, revisão do Antigravity): um título por tela e o botão principal sem rolar em 390x844 */
+.topo{padding:10px 0}
+.marca img{width:32px;height:32px}
+#t-form{padding:10px 0 18px}
+.f-hero .hero-dupla{gap:10px;margin:0 0 6px}
+.f-hero .avatares img{width:32px;height:32px}
+.f-h1{font-size:clamp(1.55rem,6.4vw,2.2rem);margin:0 0 .2em;line-height:1.15}
+.f-hero .f-sub{margin:0 0 8px}
+.f-selos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px}
+.f-selos .selo{font-size:.75rem;padding:2px 10px}
+.ia-info{flex-basis:100%}
+.f-selos .ia-info{flex-basis:auto}
+.ia-info[open]{flex-basis:100%}
+.ia-info summary{cursor:pointer;color:var(--ciano);font-size:.85rem;padding:4px 0}
+.ia-info p{margin:4px 0 0}
+.temas{gap:8px;margin:0 0 12px}
+.tema{min-height:48px}
+.f-inline{font-weight:400;font-size:.88rem}
+.f-limites{font-size:.82rem;line-height:1.38;margin:4px 0 0}
+#f1 .contador{margin-top:2px;font-size:.78rem;line-height:1.1}
+#f1 .erro{margin-top:2px}
+#f1 .campo{margin-bottom:10px}
+#f2 .campo,#f4 .campo{margin-bottom:12px}
+.pron{margin:-4px 0 12px}
+.pron summary{font-size:.9rem;padding:2px 0}
+.f-semmapa{margin:0 0 12px;color:var(--ciano)}
+.f-depois{font-size:.92rem;font-weight:500}
+.f-nota{margin:0 0 8px}
+.f-aceite{padding:12px 14px;margin:10px 0}
+.f-aceite .aceite>span{gap:4px}
+.f-aceite .aceite-frase{font-size:.85rem;line-height:1.38}
+.f-novidades{font-size:.85rem;line-height:1.35;margin:8px 0 10px}
+.f-acoes{margin:6px 0 8px}
+/* exemplo recolhido abaixo do passo 1 */
+.exemplo-amostra{padding:0 0 24px;border-top:0}
+.exemplo-colapso summary{cursor:pointer;color:var(--ciano);font-weight:600;padding:10px 0}
+.exemplo-colapso[open] .ex-grade{margin-top:12px}
+/* espera: roda menor, tempo e link para voltar antes da lista */
+.espera{padding:16px 16px}
+.espera-topo{display:flex;align-items:center;gap:14px;margin:0 0 10px}
+.espera-topo .roda{flex:none}
+.espera-topo p{margin:0}
+.espera-topo .tempo{margin:0 0 4px}
+.espera .aviso{margin:0 0 10px}
+.p-pergunta{margin:0 0 10px}
+.p-atalho{margin:0 0 12px}
+.p-atalho .btn{min-height:40px;padding:6px 14px;font-size:.92rem}
+.etapas li{min-height:32px;padding:4px 0}
+/* pronto: baixar e compartilhar lado a lado */
+.v-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v-acoes .btn{min-width:0}
+.v-acoes .btn[hidden]+.btn{grid-column:1/-1}
+/* crise inteira na primeira dobra */
+.crise-tela{padding:18px 16px}
+.crise-tela .h1-menor{font-size:clamp(1.45rem,6vw,2rem);margin:0 0 .3em}
+.crise-tela .lead{font-size:1rem;margin:0 0 4px}
+.crise-grande{margin:12px 0}
+.crise-lista{margin:0 0 10px}
+.crise-lista li{margin:0 0 4px;line-height:1.35}
+.crise-num{font-size:1.25rem}
+/* rodapé: no fluxo (formulário e crise) só a linha de links */
+.rodape-site .rodape-curto{display:none}
+body.fluxo-focado .rodape-site{padding:12px 0 18px}
+body.fluxo-focado .rodape-site .wrap>*{display:none}
+body.fluxo-focado .rodape-site .wrap>.rodape-curto{display:block;font-size:.85rem}
