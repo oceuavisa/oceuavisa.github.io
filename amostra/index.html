@@ -206,7 +206,7 @@
     <div id="bloco-stories" class="cartao stories" hidden>
       <span class="sobre">Corte para Stories · 15 a 30 s</span>
       <h2 class="h2-menor">Poste e ganhe a leitura completa</h2>
-      <p>Poste o corte nos <strong>Stories do Instagram marcando <span class="marc">@oceuavisa</span></strong> e deixe no ar por <strong>12 horas ou mais</strong>. Quem faz isso ganha <strong>1 leitura completa grátis</strong>. O seu código está no vídeo: <span class="marc" id="s-codigo"></span></p>
+      <p>Poste o corte nos <strong>Stories do Instagram marcando <span class="marc">@oceuavisa</span></strong> e deixe no ar por <strong>12 horas ou mais</strong>. Quem faz isso ganha <strong>1 leitura completa grátis</strong>. O código do seu Stories está no vídeo: <span class="marc" id="s-codigo"></span>. Ele só identifica o seu post e <strong>não é o cupom</strong>: o cupom chega no seu e-mail depois que conferirmos.</p>
       <p class="aviso info" id="s-aviso-12h"><strong>Regra das 12 horas:</strong> o Stories precisa ficar no ar por <strong>pelo menos 12 horas</strong>. Se você apagar antes, o cupom não sai. O corte já leva o seu código e a linha <em>#publi</em>: não retire.</p>
       <div class="acoes"><button class="btn" type="button" id="s-baixar">Baixar o corte para o Stories</button><button class="btn sec" type="button" id="s-compartilhar">Postar nos Stories do Instagram</button></div>
       <p id="s-copiado" class="aviso info pequeno" role="status" hidden></p>
@@ -223,7 +223,7 @@
         <p id="cupom-regra" class="pequeno suave" hidden></p>
       </div>
       <ul class="lista pequeno suave regras-cupom">
-        <li>Conferimos <strong>duas vezes por dia</strong>. Não mandamos direct: o resultado aparece nesta página (guarde o link).</li>
+        <li>Conferimos <strong>duas vezes por dia</strong>. Não mandamos direct: o resultado aparece nesta página (guarde o link) e, se der certo, o cupom chega <strong>só no e-mail da prévia</strong>.</li>
         <li>O cupom vale por <strong><span class="cupom-dias">30</span> dias depois que a venda da leitura completa abrir</strong>. Um por conta e por prévia.</li>
       </ul>
     </div>
@@ -310,7 +310,7 @@
 
 <script src="/ativos/config.js?v=20261201a"></script>
 <script src="/ativos/qrcode.js?v=20261204a"></script>
-<script src="/ativos/amostra.js?v=20261207a"></script>
+<script src="/ativos/amostra.js?v=20261208c"></script>
 <script>
   /* validade do cupom (config.js CUPOM_DIAS) */
   Array.prototype.forEach.call(document.querySelectorAll(".cupom-dias"), function (e) { if (window.OCA_CONFIG && window.OCA_CONFIG.CUPOM_DIAS) e.textContent = window.OCA_CONFIG.CUPOM_DIAS; });

@@ -633,8 +633,8 @@
   }
 
   function irParaLeitura() {
-    var c = ultimo && ultimo.cupom && ultimo.cupom.estado === "confirmado" ? ultimo.cupom.cupom : "";
-    guardarAba(CHAVE_PREENCHE, preenchimento(lerAba(CHAVE_DADOS), ultimo, c));
+    /* o cupom do Stories é secreto: chega só no e-mail, a página não o conhece (08/12/2026) */
+    guardarAba(CHAVE_PREENCHE, preenchimento(lerAba(CHAVE_DADOS), ultimo, ""));
     location.href = "/leitura/" + (query.get("pix") === "1" && local ? "?pix=1" : "") + "#form";
   }
 
@@ -648,10 +648,10 @@
     if (c) {
       var t = "";
       if (c.estado === "recebido") t = "Recebemos o seu pedido com " + (c.instagram || "o seu @") + ". Conferimos duas vezes por dia. Volte a esta página (guarde o link): o resultado aparece aqui. Não mandamos direct.";
-      else if (c.estado === "confirmado") t = "Confirmado! " + (c.cupom ? "O seu cupom de leitura completa grátis é " : "A sua leitura completa está garantida.");
+      else if (c.estado === "confirmado") t = "Confirmado! Mandamos o seu cupom da leitura completa grátis (LEITURA-XXXX) para o e-mail que você usou na prévia. Se não achar, olhe o spam e a aba Promoções.";
       else if (c.estado === "negado") t = "Não conseguimos confirmar o seu Story" + (c.motivo ? ": " + c.motivo : ".") + " Se foi engano, escreva para oceuavisa@gmail.com com o seu código.";
       $("cupom-texto").textContent = t;
-      var cod = $("cupom-cod"); cod.hidden = !(c.estado === "confirmado" && c.cupom); cod.textContent = c.cupom || "";
+      var cod = $("cupom-cod"); cod.hidden = true; cod.textContent = "";
       $("cupom-regra").textContent = c.regra || "";
       $("cupom-regra").hidden = !c.regra;
     }
