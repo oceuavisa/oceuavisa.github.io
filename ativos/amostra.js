@@ -300,6 +300,25 @@
     return a;
   }
 
+  /* Contador anônimo de etapas (ativos/metrica.js): só o nome da etapa, nunca o conteúdo. */
+  function etapa(nome) { try { if (raiz.OCA_ETAPA) raiz.OCA_ETAPA(nome); } catch (e) { /* nunca quebra a página */ } }
+  function medirFormulario() {
+    var f = $("form-amostra");
+    if (!f) return;
+    f.addEventListener("focusin", function () { etapa("comecou"); });
+    f.addEventListener("input", function () { etapa("digitou"); });
+    if (raiz.IntersectionObserver) {
+      var io = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) { if (en.isIntersecting) { etapa("viu-form"); io.disconnect(); } });
+      });
+      io.observe(f);
+      var btn = $("a-enviar");
+      if (btn) { var io2 = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) { if (en.isIntersecting) { etapa("viu-botao"); io2.disconnect(); } });
+      }); io2.observe(btn); }
+    }
+  }
+
   var turnstileToken = "";
   function iniciarTurnstile() {
     if (!CFG.TURNSTILE_SITEKEY) return;
@@ -318,7 +337,9 @@
     Object.keys(IDS).forEach(function (k) { erroCampo(IDS[k], erros[k] || ""); });
     $("f-erro").hidden = true;
     var primeiro = Object.keys(IDS).filter(function (k) { return erros[k]; })[0];
-    if (primeiro) { $(IDS[primeiro]).focus(); return; }
+    etapa("clicou-enviar");
+    if (primeiro) { etapa("erro-" + primeiro.replace(/_/g, "-")); $(IDS[primeiro]).focus(); return; }
+    etapa("enviou");
     enviando = true;
     var btn = $("a-enviar"); btn.disabled = true; btn.textContent = "Enviando…";
     var corpo = { versao: "amostra-v1", nome: v.nome.trim(), pronuncia: v.pronuncia, email: v.email.trim(),
@@ -329,6 +350,7 @@
     post("/amostra", corpo).then(function (r) {
       enviando = false; btn.disabled = false; btn.textContent = "Ver a minha prévia";
       if (r.status === 200 && r.json.ok) {
+        etapa("resp-ok");
         guardarAba(CHAVE_DADOS, { nome: v.nome.trim(), email: v.email.trim(), data: v.data, hora: v.sem_hora ? "" : v.hora, sem_hora: v.sem_hora, cidade: v.cidade.trim(), pergunta: v.pergunta.trim() });
         guardar(CHAVE_TOKEN, r.json.token);
         history.replaceState(null, "", "/amostra/#t=" + r.json.token);
@@ -336,6 +358,7 @@
         return;
       }
       var c = classificarErro(r.status, r.json), msg = r.json.mensagem;
+      etapa("resp-" + c.tipo.replace(/_/g, "-"));
       if (c.tipo === "crise") { $("a-pergunta").value = ""; crise(c.telefones); }
       else if (c.tipo === "ja_fez") {
         var t = ler(CHAVE_TOKEN);
@@ -706,8 +729,9 @@
     iniciarTurnstile();
     iniciarCidades();
     var t = tokenDoHash(location.hash) || ler(CHAVE_TOKEN);
-    if (t) { abrirProgresso(t, null); return; }
+    if (t) { etapa("ja-tinha-link"); abrirProgresso(t, null); return; }
     $("t-form").hidden = false;
+    medirFormulario();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })(typeof window !== "undefined" ? window : globalThis);

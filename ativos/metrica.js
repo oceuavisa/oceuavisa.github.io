@@ -42,6 +42,17 @@
       credentials: "omit", referrerPolicy: "no-referrer", keepalive: true, cache: "no-store"
     }).catch(function () {});
   }
+  /* Etapas do formulário da prévia (09/12): `/amostra/` chama OCA_ETAPA("comecou"), OCA_ETAPA("erro-cidade")…
+     Vai só o NOME da etapa (nunca o que a pessoa digitou) + os utm_ da entrada; a Lambda soma em "etapas",
+     separado das visitas. Cada etapa conta uma vez por página aberta. */
+  var etapasEnviadas = {};
+  window.OCA_ETAPA = function (nome) {
+    try {
+      if (!/^[a-z0-9\-]{1,40}$/.test(nome) || etapasEnviadas[nome]) return;
+      etapasEnviadas[nome] = 1;
+      var d = Object.assign({}, base); d.p = "/amostra/etapa/" + nome; d.e = "etapa"; enviar(d);
+    } catch (e) { /* medir nunca pode quebrar a página */ }
+  };
   /* Clique nos botões que levam à lista ("Quero a minha leitura", "Ganhe o cupom"...): conta como "clique" na
      mesma chave de página + origem. É um clique por toque; só link para /leitura/ ou para #lista. */
   document.addEventListener("click", function (ev) {
